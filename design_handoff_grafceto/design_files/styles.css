@@ -1,0 +1,389 @@
+/* ───────────────────────────────────────────────────────────────────
+   Grafceto — warm, Claude-inspired design system.
+   Paper background, clay accent, grotesk + serif + mono. All classes
+   referenced by the React components live here; diagram styling is
+   driven by --gf-* custom properties so Tweaks restyle every diagram
+   live.
+   ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  --paper:       #faf9f6;   /* warm off-white surface            */
+  --paper-2:     #f2efe8;   /* slightly deeper paper             */
+  --paper-3:     #ebe7dd;   /* hover / inset                     */
+  --ink:         #26211b;   /* warm near-black text              */
+  --ink-2:       #6f655a;   /* muted text                        */
+  --ink-3:       #9c9183;   /* faint text                        */
+  --line:        rgba(38, 30, 20, 0.13);
+  --line-2:      rgba(38, 30, 20, 0.07);
+  --accent:      #c96442;   /* clay (overridden by Tweaks)       */
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+
+  /* ink editor surface (focus layout) */
+  --ink-bg:      #2a2520;
+  --ink-fg:      #ece4d6;
+  --ink-fg-2:    rgba(236, 228, 214, 0.55);
+  --ink-line:    rgba(236, 228, 214, 0.12);
+
+  --dot:         rgba(38, 30, 20, 0.085);
+
+  /* UI type scale — tuned dense (Vercel-ish chrome). Diagram primitives
+     are intentionally NOT tokenized here; the chart text stays as-is. */
+  --ed-size:     11.5px; /* code editor                       */
+  --ed-lh:       1.5;    /* code editor line-height           */
+  --t-title:     16px;   /* stage / hero title                */
+  --t-brand:     14px;   /* serif wordmark                    */
+  --t-body:      11.5px; /* buttons, menu items               */
+
+  --font-sans:   "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif:  "Newsreader", Georgia, serif;
+  --font-mono:   "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-head:   var(--font-serif);
+
+  /* diagram tokens */
+  --gf-stroke:        #2c261f;
+  --gf-accent:        var(--accent);
+  --gf-step-radius:   2px;
+}
+
+/* Comfortable density bumps the chrome scale back up for users who
+   want more air; Compact is the new default baseline. */
+html[data-density="comfortable"] {
+  --ed-size: 13px;
+  --ed-lh:   1.62;
+  --t-title: 24px;
+  --t-brand: 20px;
+  --t-body:  13px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── App shell ─────────────────────────────────────────────────────── */
+.app {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+.app-focus { flex-direction: row; }
+
+/* ── Header (studio) ───────────────────────────────────────────────── */
+.hdr {
+  flex: 0 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.hdr-actions { display: flex; align-items: center; gap: 8px; }
+
+/* ── Brand ─────────────────────────────────────────────────────────── */
+.brand { display: flex; align-items: center; gap: 9px; }
+.brand-mark { display: inline-flex; color: var(--accent); }
+.brand-mark svg {
+  width: 23px; height: 23px;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round;
+}
+.brand-name {
+  font-size: 14px; font-weight: 600; letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.brand-name-serif {
+  font-family: var(--font-head);
+  font-size: var(--t-brand); font-weight: 500; letter-spacing: -0.01em;
+}
+.brand-badge {
+  font-family: var(--font-mono);
+  font-size: 9.5px; color: var(--ink-2);
+  border: 1px solid var(--line);
+  padding: 1px 6px; border-radius: 999px;
+  letter-spacing: 0.01em;
+}
+.rail .brand-name, .rail .brand-name-serif { color: var(--ink-fg); }
+.rail .brand-mark { color: var(--accent); }
+.rail .brand-badge { color: var(--ink-fg-2); border-color: var(--ink-line); }
+
+/* ── Buttons ───────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 29px; padding: 0 11px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: inherit; font-size: var(--t-body); font-weight: 500;
+  cursor: pointer; white-space: nowrap;
+  transition: background .12s, border-color .12s, transform .04s;
+}
+.btn:hover { background: var(--paper-2); border-color: rgba(38,30,20,0.22); }
+.btn:active { transform: translateY(0.5px); }
+.btn-caret { width: 9px; height: 9px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.6; }
+.btn-icon { width: 29px; padding: 0; justify-content: center; color: var(--ink-2); }
+.btn-icon:hover { color: var(--ink); }
+.btn-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.btn-icon svg path { fill: currentColor; stroke: none; }
+.btn.ink {
+  background: rgba(236, 228, 214, 0.06);
+  border-color: var(--ink-line);
+  color: var(--ink-fg);
+}
+.btn.ink:hover { background: rgba(236, 228, 214, 0.12); border-color: rgba(236,228,214,0.22); }
+
+/* ── Dropdown menu (Examples) ──────────────────────────────────────── */
+.menu { position: relative; }
+.menu-pop {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  min-width: 264px; z-index: 40;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 13px;
+  box-shadow: 0 1px 2px rgba(38,30,20,0.06), 0 14px 44px rgba(38,30,20,0.16);
+  padding: 6px;
+}
+.rail-actions .menu-pop { top: auto; bottom: calc(100% + 8px); }
+.menu-item {
+  display: flex; flex-direction: column; gap: 2px;
+  width: 100%; text-align: left;
+  border: 0; background: transparent;
+  padding: 8px 10px; border-radius: 9px; cursor: pointer;
+  font-family: inherit;
+}
+.menu-item:hover { background: var(--accent-soft); }
+.menu-item-name { font-size: var(--t-body); font-weight: 600; color: var(--ink); }
+.menu-item-blurb { font-size: 11px; color: var(--ink-2); line-height: 1.4; }
+
+/* ── Split (studio) ────────────────────────────────────────────────── */
+.split {
+  flex: 1; min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(380px, 460px) 1fr;
+}
+.pane-editor {
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+}
+.pane-preview { position: relative; min-width: 0; min-height: 0; }
+
+/* ── Tabs ──────────────────────────────────────────────────────────── */
+.pane-tabs {
+  flex: 0 0 auto;
+  display: flex; gap: 2px;
+  padding: 9px 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tab {
+  font-size: 12px; font-weight: 500;
+  padding: 6px 10px 8px; margin-bottom: -1px;
+  color: var(--ink-2); cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color .12s;
+}
+.tab:hover { color: var(--ink); }
+.tab-active { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
+
+/* ── Code editor ───────────────────────────────────────────────────── */
+.ed { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ed-body {
+  flex: 1; min-height: 0;
+  display: flex; position: relative; overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--ed-size); line-height: var(--ed-lh);
+  tab-size: 2;
+}
+.ed-gutter {
+  flex: 0 0 auto;
+  padding: 16px 12px 16px 18px;
+  text-align: right;
+  color: var(--ink-3);
+  user-select: none; overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.ed-ln { white-space: pre; }
+.ed-ln-err { color: var(--accent); font-weight: 600; }
+.ed-code { position: relative; flex: 1; min-width: 0; }
+.ed-hl, .ed-ta {
+  position: absolute; inset: 0; margin: 0;
+  padding: 16px 18px;
+  font: inherit; white-space: pre;
+  border: 0; overflow: auto;
+}
+.ed-hl { pointer-events: none; color: var(--ink); }
+.ed-ta {
+  background: transparent;
+  color: transparent; -webkit-text-fill-color: transparent;
+  caret-color: var(--accent);
+  resize: none; outline: none;
+}
+.ed-ta::selection { background: var(--accent-soft); -webkit-text-fill-color: transparent; }
+
+/* tokens — light */
+.ed-light .tok-kw    { color: #b0552f; font-weight: 600; }
+.ed-light .tok-str   { color: #5d7a4c; }
+.ed-light .tok-arrow { color: #b0552f; font-weight: 600; }
+.ed-light .tok-punct { color: #9a8d7d; }
+.ed-light .tok-id    { color: #3a322a; }
+.ed-light .tok-com   { color: #ad9f8d; font-style: italic; }
+
+/* ink editor (focus layout) */
+.ed-ink { background: var(--ink-bg); color: var(--ink-fg); }
+.ed-ink .ed-hl { color: var(--ink-fg); }
+.ed-ink .ed-gutter { color: rgba(236,228,214,0.32); }
+.ed-ink .ed-ln-err { color: #e8a07a; }
+.ed-ink .ed-ta { caret-color: #e8a07a; }
+.ed-ink .tok-kw    { color: #e8a07a; font-weight: 600; }
+.ed-ink .tok-str   { color: #b7c79a; }
+.ed-ink .tok-arrow { color: #e8a07a; font-weight: 600; }
+.ed-ink .tok-punct { color: rgba(236,228,214,0.5); }
+.ed-ink .tok-id    { color: #ece4d6; }
+.ed-ink .tok-com   { color: rgba(236,228,214,0.4); font-style: italic; }
+
+/* status bar */
+.ed-status {
+  flex: 0 0 auto;
+  display: flex; align-items: center;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11px; color: var(--ink-2);
+}
+.ed-status-row { display: flex; align-items: center; gap: 8px; }
+.ed-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
+.is-ok  .ed-dot { background: #67955a; box-shadow: 0 0 0 3px color-mix(in srgb, #67955a 18%, transparent); }
+.is-err .ed-dot { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.is-err { color: var(--accent); }
+.ed-ink .ed-status { border-top-color: var(--ink-line); color: var(--ink-fg-2); }
+.ed-ink .ed-status.is-err { color: #e8a07a; }
+
+/* error list */
+.ed-errors { flex: 0 0 auto; max-height: 168px; overflow: auto; border-top: 1px solid var(--line); }
+.ed-err {
+  display: flex; align-items: baseline; gap: 10px;
+  width: 100%; text-align: left;
+  border: 0; border-bottom: 1px solid var(--line-2);
+  background: transparent; cursor: pointer;
+  padding: 9px 18px; font-family: inherit;
+}
+.ed-err:hover { background: var(--accent-soft); }
+.ed-err-line { flex: 0 0 auto; font-family: var(--font-mono); font-size: 11px; color: var(--accent); }
+.ed-err-msg { font-size: 12px; color: var(--ink-2); line-height: 1.45; text-wrap: pretty; }
+.ed-ink .ed-errors { border-top-color: var(--ink-line); }
+.ed-ink .ed-err { border-bottom-color: var(--ink-line); }
+.ed-ink .ed-err:hover { background: rgba(236,228,214,0.06); }
+.ed-ink .ed-err-msg { color: var(--ink-fg-2); }
+
+/* ── Preview canvas ────────────────────────────────────────────────── */
+.cv-wrap {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--paper);
+  cursor: grab; touch-action: none;
+}
+.cv-grid {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}
+.cv-svg { position: absolute; inset: 0; display: block; }
+.cv-toolbar {
+  position: absolute; right: 14px; top: 14px;
+  display: flex; align-items: center; gap: 1px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border: 1px solid var(--line); border-radius: 11px;
+  box-shadow: 0 2px 4px rgba(38,30,20,0.05), 0 8px 24px rgba(38,30,20,0.08);
+}
+.cv-btn {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border: 0; background: transparent; border-radius: 7px;
+  color: var(--ink-2); cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.cv-btn:hover { background: var(--accent-soft); color: var(--ink); }
+.cv-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.cv-zoom { min-width: 40px; text-align: center; padding: 0 4px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cv-sep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
+
+/* ── Help card (on-canvas example caption) ─────────────────────────── */
+.helpcard {
+  position: absolute; left: 16px; bottom: 16px;
+  max-width: 360px; z-index: 5;
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 12px 13px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 13px;
+  box-shadow: 0 1px 2px rgba(38,30,20,0.05), 0 8px 28px rgba(38,30,20,0.1);
+}
+.helpcard-key {
+  flex: 0 0 auto;
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.1em; color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 6px; border-radius: 5px; margin-top: 1px;
+}
+.helpcard-body { font-size: 11.5px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.helpcard-body strong { color: var(--ink); font-weight: 600; }
+.helpcard-hide {
+  flex: 0 0 auto; align-self: flex-start;
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--ink-3); font-family: inherit; font-size: 11.5px; font-weight: 500;
+  padding: 2px 4px; border-radius: 5px;
+}
+.helpcard-hide:hover { background: var(--paper-2); color: var(--ink); }
+
+/* ── Focus layout — ink rail ───────────────────────────────────────── */
+.rail {
+  flex: 0 0 422px;
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--ink-bg); color: var(--ink-fg);
+}
+.rail-top { flex: 0 0 auto; padding: 16px 20px 4px; }
+.rail-label {
+  flex: 0 0 auto;
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 500;
+  letter-spacing: 0.16em; color: var(--ink-fg-2);
+  padding: 8px 20px 6px;
+}
+.rail .ed { min-height: 0; }
+.rail .ed-body { padding-left: 6px; }
+.rail-actions {
+  flex: 0 0 auto;
+  display: flex; gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--ink-line);
+}
+
+/* ── Focus layout — stage ──────────────────────────────────────────── */
+.stage {
+  flex: 1; min-width: 0; min-height: 0;
+  display: flex; flex-direction: column;
+  background: var(--paper);
+}
+.stage-head {
+  flex: 0 0 auto;
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 16px; padding: 11px 20px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.stage-title { font-family: var(--font-head); font-size: var(--t-title); font-weight: 600; letter-spacing: -0.012em; line-height: 1.15; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-meta { flex: 0 0 auto; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.stage-canvas { position: relative; flex: 1; min-height: 0; }
+
+/* ── GRAFCET diagram primitives ────────────────────────────────────── */
+.gf-stroke { stroke: var(--gf-stroke); fill: none; }
+.gf-step { fill: #fff; stroke: var(--gf-stroke); stroke-width: 2; rx: var(--gf-step-radius); }
+.gf-step-inner { fill: none; stroke: var(--gf-stroke); stroke-width: 1.6; rx: calc(var(--gf-step-radius) * 0.6); }
+.gf-step-id { font-family: var(--font-mono); font-size: 17px; font-weight: 600; fill: var(--gf-stroke); }
+.gf-action { fill: #fff; stroke: var(--gf-stroke); stroke-width: 1.6; }
+.gf-action-label { font-family: var(--font-mono); font-size: 12.5px; fill: var(--gf-stroke); }
+.gf-slabel { font-family: var(--font-sans); font-size: 13.5px; font-weight: 500; fill: var(--ink-2); }
+.gf-tlabel { font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; fill: var(--gf-accent); }
+.gf-cond { font-family: var(--font-mono); font-size: 13px; fill: var(--gf-stroke); }
+.gf-arrow { fill: none; stroke: var(--gf-stroke); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

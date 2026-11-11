@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Grafceto — Live GRAFCET Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="handoff.css" />
+<link rel="stylesheet" href="panels.css" />
+<style>
+  html, body { height: 100%; margin: 0; background: #f0eee9; }
+  #root { height: 100%; }
+  /* canvas-level frame chrome */
+  .frame-caption { font-family: "IBM Plex Mono", monospace; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- React + Babel (pinned) -->
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<!-- Engine + data (plain JS, attach to window) -->
+<script src="engine.js"></script>
+<script src="examples.js"></script>
+
+<!-- UI components + scaffolds (Babel) -->
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="diagram.jsx"></script>
+<script type="text/babel" src="editor.jsx"></script>
+<script type="text/babel" src="canvas.jsx"></script>
+<script type="text/babel" src="panels.jsx"></script>
+<script type="text/babel" src="app.jsx"></script>
+<script type="text/babel" src="handoff.jsx"></script>
+
+<!-- Entry -->
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accent": "#4a6da3",
+  "symbol": "rounded",
+  "heading": "sans",
+  "density": "compact",
+  "grid": true
+}/*EDITMODE-END*/;
+
+const ACCENTS = ["#c96442", "#4a6da3", "#3f7d5f", "#8a5a8c"];
+
+function Root() {
+  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  // Push tweak values into the shared CSS custom properties so BOTH
+  // layout artboards restyle together.
+  React.useEffect(() => {
+    const r = document.documentElement.style;
+    r.setProperty('--accent', t.accent);
+    r.setProperty('--gf-step-radius', t.symbol === 'rounded' ? '9px' : '2px');
+    r.setProperty('--font-head', t.heading === 'serif' ? 'var(--font-serif)' : 'var(--font-sans)');
+    r.setProperty('--dot', t.grid ? 'rgba(38, 30, 20, 0.085)' : 'transparent');
+    document.documentElement.setAttribute('data-density', t.density);
+  }, [t.accent, t.symbol, t.heading, t.grid, t.density]);
+
+  return (
+    <React.Fragment>
+      <DesignCanvas>
+        <DCSection id="layouts" title="Grafceto" subtitle="Two directions · live GRAFCET studio with a warm, paper-and-clay aesthetic">
+          <DCArtboard id="studio" label="A · Studio — classic split pane" width={1240} height={800}>
+            <div style={{ width: '100%', height: '100%' }}>
+              <GrafcetApp layout="studio" initialExample="dryer" />
+            </div>
+          </DCArtboard>
+          <DCArtboard id="focus" label="B · Focus — editorial, ink editor + hero diagram" width={1240} height={800}>
+            <div style={{ width: '100%', height: '100%' }}>
+              <GrafcetApp layout="focus" initialExample="twohand" />
+            </div>
+          </DCArtboard>
+        </DCSection>
+        <DCSection id="handoff" title="Handoff" subtitle="Dev-handoff artifacts · states, components, and live design tokens — all driven by the same CSS custom properties, so Tweaks restyle them too">
+          <DCArtboard id="error-state" label="C · Error state — parse failure" width={1240} height={800}>
+            <div style={{ width: '100%', height: '100%' }}>
+              <GrafcetApp layout="studio" initialCode={window.GRAFCETO_BROKEN} />
+            </div>
+          </DCArtboard>
+          <DCArtboard id="components" label="D · Component sheet — every control &amp; state" width={1240} height={900}>
+            <ComponentSheet />
+          </DCArtboard>
+          <DCArtboard id="tokens" label="E · Design tokens — live values" width={1240} height={780}>
+            <TokensBoard stamp={JSON.stringify(t)} density={t.density} />
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel>
+        <TweakSection label="Brand" />
+        <TweakColor label="Accent" value={t.accent} options={ACCENTS}
+          onChange={(v) => setTweak('accent', v)} />
+        <TweakRadio label="Headings" value={t.heading}
+          options={['serif', 'sans']}
+          onChange={(v) => setTweak('heading', v)} />
+        <TweakRadio label="Density" value={t.density}
+          options={['compact', 'comfortable']}
+          onChange={(v) => setTweak('density', v)} />
+        <TweakSection label="Diagram" />
+        <TweakRadio label="Step shape" value={t.symbol}
+          options={['square', 'rounded']}
+          onChange={(v) => setTweak('symbol', v)} />
+        <TweakToggle label="Dotted grid" value={t.grid}
+          onChange={(v) => setTweak('grid', v)} />
+      </TweaksPanel>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
+</script>
+
+<template id="__bundler_thumbnail">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#f3eee4" />
+    <rect x="40" y="22" width="20" height="20" rx="2" fill="#fff" stroke="#26211b" stroke-width="2" />
+    <rect x="43" y="25" width="14" height="14" rx="1" fill="none" stroke="#26211b" stroke-width="1.4" />
+    <line x1="50" y1="42" x2="50" y2="58" stroke="#26211b" stroke-width="1.8" />
+    <line x1="42" y1="50" x2="58" y2="50" stroke="#c96442" stroke-width="3" stroke-linecap="round" />
+    <rect x="40" y="58" width="20" height="20" rx="2" fill="#fff" stroke="#26211b" stroke-width="2" />
+  </svg>
+</template>
+</body>
+</html>

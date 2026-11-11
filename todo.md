@@ -1,5 +1,7 @@
 # GRAFCET Live Generator — TODO
 
+> SUPERSEDED by `design_handoff_grafceto/CHECKLIST.md` — kept for history only.
+
 ## Rules
 - Client-side only: React + TypeScript + Vite + Tailwind CSS
 - SVG rendering, no canvas

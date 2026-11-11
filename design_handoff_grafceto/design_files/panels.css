@@ -1,0 +1,143 @@
+/* ───────────────────────────────────────────────────────────────────
+   panels.css — Studio tab panels (Examples / Syntax / Config), tab
+   buttons, and diagram-visibility classes driven by the Config tab.
+   ─────────────────────────────────────────────────────────────────── */
+
+/* tabs are real buttons now */
+button.tab {
+  border: 0; background: transparent;
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+}
+button.tab.tab-active { border-bottom-color: var(--accent); }
+button.tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+
+/* config-driven diagram visibility */
+.gf-noslabels .gf-slabel { display: none; }
+.gf-notlabels .gf-tlabel { display: none; }
+.gf-noconds  .gf-cond   { display: none; }
+
+/* ── panel shell ───────────────────────────────────────────────────── */
+.panel {
+  flex: 1; min-height: 0;
+  overflow: auto;
+  padding: 14px 18px 18px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.panel-intro {
+  margin: 0;
+  font-size: 11.5px; line-height: 1.5; color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ── Examples gallery ──────────────────────────────────────────────── */
+.xp-list { display: flex; flex-direction: column; gap: 10px; }
+.xp-card {
+  display: grid; grid-template-columns: 108px 1fr;
+  gap: 14px; align-items: stretch;
+  width: 100%; text-align: left;
+  padding: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line); border-radius: 12px;
+  cursor: pointer; font-family: inherit;
+  transition: border-color .12s, background .12s;
+}
+.xp-card:hover { background: var(--paper-2); border-color: rgba(38,30,20,0.22); }
+.xp-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.xp-active { border-color: var(--accent); }
+.xp-active:hover { border-color: var(--accent); }
+.xp-thumb {
+  background: #fff;
+  border: 1px solid var(--line-2); border-radius: 8px;
+  overflow: hidden;
+  min-height: 84px;
+  display: flex;
+}
+.xp-thumb-svg { width: 100%; height: 100%; display: block; }
+.xp-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 2px 0; }
+.xp-name { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+.xp-blurb { font-size: 11px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+.xp-stats { margin-top: auto; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); letter-spacing: 0.02em; }
+.xp-active .xp-stats { color: var(--accent); }
+
+/* ── Syntax cheat-sheet ────────────────────────────────────────────── */
+.syn-block { display: flex; flex-direction: column; gap: 6px; }
+.syn-title {
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3);
+}
+.syn-code {
+  margin: 0;
+  padding: 10px 13px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-2); border-radius: 9px;
+  font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55;
+  color: var(--ink);
+  white-space: pre; overflow-x: auto;
+}
+.syn-note { font-size: 10.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+
+/* ── Config panel ──────────────────────────────────────────────────── */
+.cfg-group { display: flex; flex-direction: column; gap: 2px; }
+.cfg-group-title {
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3);
+  padding-bottom: 6px;
+}
+.cfg-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.cfg-group .cfg-row:last-of-type { border-bottom: 0; }
+.cfg-row-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.cfg-label { font-size: 12px; font-weight: 500; color: var(--ink); }
+.cfg-hint { font-size: 10px; color: var(--ink-3); line-height: 1.4; }
+
+.cfg-seg {
+  display: flex; gap: 1px;
+  padding: 2px;
+  background: var(--paper-2);
+  border: 1px solid var(--line-2); border-radius: 8px;
+}
+.cfg-seg-btn {
+  border: 0; background: transparent;
+  padding: 3px 9px; border-radius: 6px;
+  font-family: inherit; font-size: 10.5px; font-weight: 500;
+  color: var(--ink-2); cursor: pointer;
+  transition: background .12s, color .12s;
+}
+.cfg-seg-btn:hover { color: var(--ink); }
+.cfg-seg-on {
+  background: var(--paper); color: var(--ink); font-weight: 600;
+  box-shadow: 0 1px 2px rgba(38,30,20,0.08);
+}
+.cfg-seg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.cfg-toggle {
+  flex: 0 0 auto;
+  width: 32px; height: 19px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--paper-3);
+  padding: 2px; cursor: pointer;
+  display: flex; align-items: center;
+  transition: background .15s, border-color .15s;
+}
+.cfg-toggle-on { background: var(--accent); border-color: var(--accent); justify-content: flex-end; }
+.cfg-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cfg-knob {
+  width: 13px; height: 13px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(38,30,20,0.25);
+}
+
+.cfg-file {
+  padding-top: 8px;
+  font-size: 10.5px; color: var(--ink-3);
+}
+.cfg-file code {
+  font-family: var(--font-mono); font-size: 10px;
+  background: var(--paper-2); padding: 1px 5px; border-radius: 4px;
+  color: var(--ink-2);
+}
