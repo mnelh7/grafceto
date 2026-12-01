@@ -69,3 +69,35 @@ describe('parse — transition conditions', () => {
     expect(model!.transitions[0].condition).toBe('done');
   });
 });
+
+describe('parse — transitions carry their source line', () => {
+  it('unknown-step error is reported on the transition’s 1-based line', () => {
+    const src = [
+      'grafcet "T" {',          // 1
+      '  initial S0: "Idle"',   // 2
+      '',                       // 3
+      '  // comment',           // 4
+      '  T1: S0 -> S9 when "go"', // 5
+      '}',
+    ].join('\n');
+    const { errors } = parse(src);
+    expect(errors).toEqual([
+      { line: 5, message: 'Transition T1: references unknown step "S9"' },
+    ]);
+  });
+
+  it('each transition form records its 1-based line on the model', () => {
+    const src = [
+      'grafcet "T" {',
+      '  initial S0: "Idle"',
+      '  S1: "Run"',
+      '  transition T1 from S0 to S1 when "a"', // 4
+      '  T2: S1 -> S0 when "b"',               // 5
+      '  S0 -> S0 when "c"',                   // 6
+      '}',
+    ].join('\n');
+    const { model, errors } = parse(src);
+    expect(errors).toEqual([]);
+    expect(model!.transitions.map((t) => t.line)).toEqual([4, 5, 6]);
+  });
+});

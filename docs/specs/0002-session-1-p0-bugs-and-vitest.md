@@ -74,7 +74,7 @@ One commit each, in this order (T0 first so every later task can add a test).
       on an implicit `'1'`, keep that path and only error on an explicit `when` with no value).
       _Done when:_ tests for `T2: S1 -> S0 when` and `S1 -> S0 when "abc` each yield exactly one
       error whose `line` is the offending line.
-- [ ] **T4 — unknown-step errors carry a line** — `src/lib/parser.ts:259` emits `line: 0`. Record
+- [x] **T4 — unknown-step errors carry a line** — _done: `line` on GrafcetTransition (1-based), used by the unknown-ref check._ — `src/lib/parser.ts:259` emits `line: 0`. Record
       the transition's line on `GrafcetTransition` and use it.
       _Done when:_ test asserts the unknown-ref error's `line` equals the transition's 1-based line;
       `grep -n "line: 0" src/lib/parser.ts` returns nothing.

@@ -10,6 +10,8 @@ export interface GrafcetTransition {
   from: string[];
   to: string[];
   condition: string;
+  /** 1-based source line, used to locate post-pass validation errors. */
+  line: number;
 }
 
 export interface GrafcetModel {
@@ -181,7 +183,7 @@ export function parse(source: string): ParseResult {
       const to = parseIdList(verboseTransMatch[3]);
       const cond = parseCondition(verboseTransMatch[4]);
       if ('error' in cond) addError(i, cond.error);
-      else model.transitions.push({ id, from, to, condition: cond.condition });
+      else model.transitions.push({ id, from, to, condition: cond.condition, line: i + 1 });
       continue;
     }
 
@@ -230,7 +232,7 @@ export function parse(source: string): ParseResult {
       const to = parseIdList(compactTransMatch[3]);
       const cond = parseCondition(compactTransMatch[4]);
       if ('error' in cond) addError(i, cond.error);
-      else model.transitions.push({ id, from, to, condition: cond.condition });
+      else model.transitions.push({ id, from, to, condition: cond.condition, line: i + 1 });
       continue;
     }
 
@@ -247,7 +249,7 @@ export function parse(source: string): ParseResult {
       const to = parseIdList(bareTransMatch[2]);
       const cond = parseCondition(bareTransMatch[3]);
       if ('error' in cond) addError(i, cond.error);
-      else model.transitions.push({ id, from, to, condition: cond.condition });
+      else model.transitions.push({ id, from, to, condition: cond.condition, line: i + 1 });
       continue;
     }
 
@@ -272,7 +274,7 @@ export function parse(source: string): ParseResult {
   for (const t of model.transitions) {
     for (const sid of [...t.from, ...t.to]) {
       if (!stepIdSet.has(sid)) {
-        errors.push({ line: 0, message: `Transition ${t.id}: references unknown step "${sid}"` });
+        errors.push({ line: t.line, message: `Transition ${t.id}: references unknown step "${sid}"` });
       }
     }
   }
