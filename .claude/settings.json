@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_response.filePath'); case \"$f\" in */src/lib/*.ts) cd \"$(git -C \"$(dirname \"$f\")\" rev-parse --show-toplevel)\" && out=$(npm test --silent 2>&1) || { echo \"$out\" | tail -30 >&2; exit 2; };; esac",
+            "timeout": 60,
+            "statusMessage": "vitest (src/lib changed)"
+          }
+        ]
+      }
+    ]
+  }
+}

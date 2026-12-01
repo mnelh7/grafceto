@@ -51,7 +51,7 @@ testable, with **zero styling changes**.
 
 One commit each, in this order (T0 first so every later task can add a test).
 
-- [ ] **T0 — vitest** — `npm i -D vitest`; add `"test": "vitest run"` and `"test:watch": "vitest"`;
+- [x] **T0 — vitest** — _done: vitest 5.1.2, 8 tests, counts confirmed 3/3, 2/2, 4/3._ `npm i -D vitest`; add `"test": "vitest run"` and `"test:watch": "vitest"`;
       create `src/lib/parser.test.ts` asserting the three `EXAMPLES` parse with
       `errors.length === 0` and the expected step/transition counts (Hand Dryer, Conveyor,
       Two Hand Control — read counts from `src/examples.ts`), and `src/lib/layout.test.ts`
@@ -94,6 +94,12 @@ One commit each, in this order (T0 first so every later task can add a test).
       disabled when `hasDiagram` is false.
 - [ ] **T8 — remove dead `spacing` config** — `src/App.tsx:97,104`, `src/components/EditorPanel.tsx:211-219`.
       _Done when:_ `grep -rn "spacing" src/ | grep -v letter-spacing` returns nothing; build clean.
+- [ ] **T9 — lint clean** — 6 errors already on `main` (found during T0):
+      `App.tsx:118` setState-in-effect for `lastValidModel` (derive it during render instead, e.g.
+      a ref or the "store previous value in state" pattern; do it with T1 since T1 changes that contract),
+      `EditorPanel.tsx:201,206,211,220` `Toggle` declared inside `ConfigTab` (hoist to module scope;
+      do it with T8), `parser.ts:71` `let stepIdSet` → `const`.
+      _Done when:_ `npm run lint` exits 0.
 
 ### 4b. Handover brief (for a subagent picking up one task)
 
