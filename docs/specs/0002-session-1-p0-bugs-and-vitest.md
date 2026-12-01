@@ -62,7 +62,7 @@ One commit each, in this order (T0 first so every later task can add a test).
       `steps.length > 0` even with errors.
       _Done when:_ test "valid step + unknown step reference → `model === null` and one error" passes;
       `App.tsx`'s `lastValidModel` still shows the previous diagram dimmed (manual check).
-- [ ] **T2 — non-passive wheel listener** — `src/components/PreviewCanvas.tsx:88-103,132`:
+- [x] **T2 — non-passive wheel listener** — _done: native wheel listener, passive:false, cleaned up on unmount._ — `src/components/PreviewCanvas.tsx:88-103,132`:
       replace the React `onWheel` prop with `addEventListener('wheel', …, { passive: false })`
       on the canvas ref inside a `useEffect` with cleanup.
       _Done when:_ `grep -n "onWheel" src/components/PreviewCanvas.tsx` returns nothing; manual:
