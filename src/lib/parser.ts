@@ -266,7 +266,7 @@ export function parse(source: string): ParseResult {
   }
 
   return {
-    model: errors.length === 0 || model.steps.length > 0 ? model : null,
+    model: errors.length === 0 ? model : null,
     errors,
   };
 }

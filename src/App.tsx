@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { parse } from './lib/parser';
 import type { GrafcetModel } from './lib/parser';
 import { EXAMPLES, DEFAULT_EXAMPLE } from './examples';
@@ -113,10 +113,12 @@ export default function App() {
 
   const parseResult = useMemo(() => parse(code), [code]);
 
-  // Keep last valid model for faded preview on error
-  useEffect(() => {
-    if (parseResult.model) setLastValidModel(parseResult.model);
-  }, [parseResult]);
+  // Keep last valid model for faded preview on error. Adjusting state during
+  // render (not in an effect) avoids a cascading re-render; React re-runs this
+  // component immediately with the updated value before committing.
+  if (parseResult.model && parseResult.model !== lastValidModel) {
+    setLastValidModel(parseResult.model);
+  }
 
   const handleLoadExample = useCallback((ex: Example) => {
     setCode(ex.code);

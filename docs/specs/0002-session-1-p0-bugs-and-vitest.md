@@ -58,7 +58,7 @@ One commit each, in this order (T0 first so every later task can add a test).
       asserting `computeLayout` is deterministic (run twice → deep-equal) and that the
       cyclic Hand Dryer example terminates.
       _Done when:_ `npm test` exits 0 with ≥ 5 passing tests.
-- [ ] **T1 — model null on errors** — `src/lib/parser.ts:269` currently returns the model when
+- [x] **T1 — model null on errors** — _done: parser returns null on any error; lastValidModel derived during render (T9 App.tsx part)._ — `src/lib/parser.ts:269` currently returns the model when
       `steps.length > 0` even with errors.
       _Done when:_ test "valid step + unknown step reference → `model === null` and one error" passes;
       `App.tsx`'s `lastValidModel` still shows the previous diagram dimmed (manual check).

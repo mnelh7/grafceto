@@ -23,3 +23,18 @@ describe('parse — built-in examples', () => {
     });
   }
 });
+
+describe('parse — model is null whenever errors exist', () => {
+  it('valid step + unknown step reference → model === null and one error', () => {
+    const src = [
+      'grafcet "T" {',
+      '  initial step S0 "Idle"',
+      '  S0 -> S9 when "go"',
+      '}',
+    ].join('\n');
+    const { model, errors } = parse(src);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].message).toMatch(/unknown step "S9"/);
+    expect(model).toBeNull();
+  });
+});
