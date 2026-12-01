@@ -67,7 +67,7 @@ One commit each, in this order (T0 first so every later task can add a test).
       on the canvas ref inside a `useEffect` with cleanup.
       _Done when:_ `grep -n "onWheel" src/components/PreviewCanvas.tsx` returns nothing; manual:
       wheel over the canvas zooms and the page does not scroll (test in Chrome).
-- [ ] **T3 — missing / unterminated condition is an error** — `src/lib/parser.ts:169,217,233`
+- [x] **T3 — missing / unterminated condition is an error** — _done: parseCondition helper; missing `when`, bare `when`, unquoted, unterminated, trailing text all error on their line._ — `src/lib/parser.ts:169,217,233`
       default the condition to `'1'` when `when` has no quoted string. Emit a line-numbered error
       for a bare `when` and for an unterminated quote; keep "no `when` clause at all" valid (if
       that is the current contract — confirm with the Hand Dryer example; if any example relies

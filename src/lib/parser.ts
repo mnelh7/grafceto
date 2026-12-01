@@ -50,6 +50,19 @@ function parseIdList(s: string): string[] {
   return [trimmed];
 }
 
+// Reads the text after a transition's target: must be exactly `when "cond"`.
+function parseCondition(rest: string): { condition: string } | { error: string } {
+  const r = rest.trim();
+  if (!r) return { error: 'Missing condition: add when "…" after the target step' };
+  const ok = r.match(/^when\s+"([^"]*)"$/);
+  if (ok) return { condition: ok[1] };
+  if (/^when$/.test(r)) return { error: '`when` needs a quoted condition, e.g. when "start"' };
+  if (/^when\s+"[^"]*$/.test(r)) return { error: 'Unterminated quote in condition' };
+  if (/^when\s+"[^"]*"/.test(r)) return { error: `Unexpected text after condition: ${r.slice(0, 60)}` };
+  if (/^when\s/.test(r)) return { error: 'Condition must be quoted, e.g. when "start"' };
+  return { error: `Unexpected text after transition target: ${r.slice(0, 60)}` };
+}
+
 // ──────────────────────────────────────────────────────────
 // Main parser
 // ──────────────────────────────────────────────────────────
@@ -159,15 +172,16 @@ export function parse(source: string): ParseResult {
     // ── VERBOSE TRANSITION ────────────────────────────────
     // transition T1 from S0 to S1 when "cond"
     const verboseTransMatch = trimmed.match(
-      /^transition\s+(\w+)\s+from\s+(\[[\w,\s]+\]|\w+)\s+to\s+(\[[\w,\s]+\]|\w+)(?:\s+when\s+("([^"]*)"))?/
+      /^transition\s+(\w+)\s+from\s+(\[[\w,\s]+\]|\w+)\s+to\s+(\[[\w,\s]+\]|\w+)(.*)$/
     );
     if (verboseTransMatch) {
       finalizeStep();
       const id = verboseTransMatch[1];
       const from = parseIdList(verboseTransMatch[2]);
       const to = parseIdList(verboseTransMatch[3]);
-      const condition = verboseTransMatch[5] ?? '1';
-      model.transitions.push({ id, from, to, condition });
+      const cond = parseCondition(verboseTransMatch[4]);
+      if ('error' in cond) addError(i, cond.error);
+      else model.transitions.push({ id, from, to, condition: cond.condition });
       continue;
     }
 
@@ -207,22 +221,23 @@ export function parse(source: string): ParseResult {
     // T1: S0 -> [S1, S2] when "cond"
     // T1: [S1, S2] -> S3 when "cond"
     const compactTransMatch = trimmed.match(
-      /^(\w+)\s*:\s*(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(?:\s+when\s+"([^"]*)")?/
+      /^(\w+)\s*:\s*(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(.*)$/
     );
     if (compactTransMatch) {
       finalizeStep();
       const id = compactTransMatch[1];
       const from = parseIdList(compactTransMatch[2]);
       const to = parseIdList(compactTransMatch[3]);
-      const condition = compactTransMatch[4] ?? '1';
-      model.transitions.push({ id, from, to, condition });
+      const cond = parseCondition(compactTransMatch[4]);
+      if ('error' in cond) addError(i, cond.error);
+      else model.transitions.push({ id, from, to, condition: cond.condition });
       continue;
     }
 
     // ── BARE TRANSITION (no id prefix) ────────────────────
     // S0 -> S1 when "cond"
     const bareTransMatch = trimmed.match(
-      /^(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(?:\s+when\s+"([^"]*)")?/
+      /^(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(.*)$/
     );
     if (bareTransMatch) {
       finalizeStep();
@@ -230,8 +245,9 @@ export function parse(source: string): ParseResult {
       const id = `T${transitionCounter}`;
       const from = parseIdList(bareTransMatch[1]);
       const to = parseIdList(bareTransMatch[2]);
-      const condition = bareTransMatch[3] ?? '1';
-      model.transitions.push({ id, from, to, condition });
+      const cond = parseCondition(bareTransMatch[3]);
+      if ('error' in cond) addError(i, cond.error);
+      else model.transitions.push({ id, from, to, condition: cond.condition });
       continue;
     }
 
