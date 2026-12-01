@@ -3,8 +3,8 @@
 | Field           | Value                                   |
 | --------------- | --------------------------------------- |
 | **ID**          | 0001                                    |
-| **Status**      | ready                                   |
-| **Milestone**   | M5 (see `todo.md`)                      |
+| **Status**      | parked — superseded, see Changelog      |
+| **Milestone**   | old `todo.md` M5 (todo.md is retired)   |
 | **Created**     | 2026-06-14                              |
 | **Branch / PR** | `feat/m5-header-actions` / _TBD_        |
 
@@ -88,3 +88,6 @@ DSL code to the clipboard, and open an in-app docs panel covering the DSL syntax
 ## 8. Changelog
 
 - 2026-06-14 — spec created (worked example for the new workflow; promoted from `todo.md` M5).
+- 2026-11-11 — parked. Export SVG/PNG + disabled state (T1, T2, T4) moved to spec 0002
+  (Session 1). Copy feedback + Ctrl/Cmd+S (T3, T6) land in Session 3. The Docs panel (T5) is
+  out of scope — the design replaces it with the Syntax tab. Kept as the format example.

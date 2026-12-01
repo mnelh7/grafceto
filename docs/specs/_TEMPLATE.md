@@ -15,9 +15,10 @@ HOW TO USE THIS TEMPLATE
 | ---------- | -------------------------------------------------- |
 | **ID**     | NNNN                                               |
 | **Status** | draft / ready / in-progress / done / parked        |
-| **Milestone** | M? (link to `todo.md`)                          |
+| **Milestone** | PROOFCHECK Session N → CHECKLIST M?              |
 | **Created**   | YYYY-MM-DD                                       |
 | **Branch / PR** | <branch name> / <PR link once opened>          |
+| **Learning track** | <Claude Code features this session exercises — see `docs/learning-roadmap.md`> |
 
 ## 1. Problem — why are we doing this?
 
@@ -55,6 +56,24 @@ picks up one at a time.
 - [ ] **T1 — <task>** — _Done when:_ <observable check>
 - [ ] **T2 — <task>** — _Done when:_ <observable check>
 - [ ] **T3 — <task>** — _Done when:_ <observable check>
+
+### 4b. Handover brief (for a subagent picking up one task)
+
+<!--
+A subagent starts cold. Its brief must replace exploration, or it costs more than doing the
+task yourself. Keep this block to one screen; paste it plus ONE task from §4.
+-->
+
+```
+Repo: <absolute path to the git root>
+Read ONLY: <files + line ranges>. Do NOT read: <what's irrelevant to this task>.
+Constraints: <the 2–3 invariants this task must preserve>.
+Done when: the task's check passes. Run it yourself.
+Report back with exactly:
+  - files changed (path:lines)
+  - commands run + last 5 lines of output for each
+  - anything skipped, and why
+```
 
 ## 5. Acceptance criteria (the whole spec is done when…)
 

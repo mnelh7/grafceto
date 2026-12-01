@@ -86,10 +86,13 @@ Three built-in examples (`EXAMPLES` array): Electric Hand Dryer (verbose syntax)
 
 ## Current plan
 
-Follow `design_handoff_grafceto/PROOFCHECK.md`, Sessions 0–4:
+Follow `design_handoff_grafceto/PROOFCHECK.md`, Sessions 0–4. Each session is one spec in
+`docs/specs/` and one entry in `docs/learning-log.md`; `docs/learning-roadmap.md` maps every
+session to the Claude Code features it is meant to teach and explains which handoff doc is
+authoritative for what.
 
-- **Session 0** — retire `todo.md`, adopt the handoff docs
-- **Session 1** — P0 behavior bugs (parser error handling, passive wheel listener, export defects), + vitest
+- **Session 0** — retire `todo.md`, adopt the handoff docs — **done 2026-11-11**
+- **Session 1** — P0 behavior bugs (parser error handling, passive wheel listener, export defects), + vitest — **next**, spec `docs/specs/0002-session-1-p0-bugs-and-vitest.md`
 - **Session 2** — restyle to the real design system (tokens, fonts, component states, toolbar top-right)
 - **Session 3** — missing surfaces: error card, clickable error rows, Syntax tab, Examples gallery, Config rebuild, help card, copy feedback, Ctrl/Cmd+S
 - **Session 4** — persistence, accessibility, edge-case hardening, pixel pass, Vercel deploy
