@@ -81,7 +81,7 @@ One commit each, in this order (T0 first so every later task can add a test).
 - [x] **T5 — more detections** — _done: duplicate transition IDs, unclosed step `{` (one error + recovery), unclosed grafcet block; bare T-ids now skip explicit IDs._ — duplicate transition IDs; unterminated `{` step block; missing
       closing `}` of the `grafcet` block.
       _Done when:_ three tests, each asserting one line-numbered error and `model === null`.
-- [ ] **T6 — SVG export from a clean render** — `src/App.tsx:124-137`: build the SVG string with
+- [x] **T6 — SVG export from a clean render** — _done: `src/lib/exportDiagram.tsx`; react-dom/server lazy-loaded (main bundle unchanged); `background` prop on renderer; activeExample removed._ — `src/App.tsx:124-137`: build the SVG string with
       `renderToStaticMarkup(<GrafcetRenderer … faded={false} />)`, prepend a full-size white
       `<rect>`, name the file from the **parsed** title kebab-cased (fallback `grafcet.svg`), not
       `activeExample.title`.

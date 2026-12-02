@@ -250,9 +250,11 @@ interface Props {
   model: GrafcetModel;
   config: AppConfig;
   faded?: boolean;
+  /** Export only: paints a full-size background rect behind the diagram. */
+  background?: string;
 }
 
-export default function GrafcetRenderer({ model, config, faded = false }: Props) {
+export default function GrafcetRenderer({ model, config, faded = false, background }: Props) {
   const layout = useMemo(() => computeLayout(model), [model]);
 
   if (layout.steps.length === 0) return null;
@@ -272,6 +274,8 @@ export default function GrafcetRenderer({ model, config, faded = false }: Props)
       xmlns="http://www.w3.org/2000/svg"
       style={{ opacity: faded ? 0.3 : 1, transition: 'opacity 0.2s' }}
     >
+      {background && <rect x={0} y={0} width={W} height={H} fill={background} />}
+
       {/* Title */}
       <text
         x={W / 2} y={30}

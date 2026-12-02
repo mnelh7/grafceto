@@ -5,6 +5,7 @@ import { EXAMPLES, DEFAULT_EXAMPLE } from './examples';
 import type { Example } from './examples';
 import EditorPanel from './components/EditorPanel';
 import PreviewCanvas from './components/PreviewCanvas';
+import { buildSvgString, downloadBlob, exportFileBase } from './lib/exportDiagram';
 
 // ── Logo mark: a minimal GRAFCET initial-step icon ──────────
 function LogoMark() {
@@ -107,7 +108,6 @@ const DEFAULT_CONFIG: AppConfig = {
 
 export default function App() {
   const [code, setCode] = useState(DEFAULT_EXAMPLE.code);
-  const [activeExample, setActiveExample] = useState<Example>(DEFAULT_EXAMPLE);
   const [lastValidModel, setLastValidModel] = useState<GrafcetModel | null>(null);
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
 
@@ -122,21 +122,19 @@ export default function App() {
 
   const handleLoadExample = useCallback((ex: Example) => {
     setCode(ex.code);
-    setActiveExample(ex);
   }, []);
 
-  const handleExportSVG = useCallback(() => {
-    // Implemented in M5 — wired here as stub
-    const svg = document.querySelector('#grafcet-svg') as SVGSVGElement | null;
-    if (!svg) return;
-    const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeExample.title.replace(/\s+/g, '-').toLowerCase()}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [activeExample]);
+  // What's on screen: the current model, or the last valid one while there are errors.
+  const exportModel = parseResult.model ?? lastValidModel;
+
+  const handleExportSVG = useCallback(async () => {
+    if (!exportModel) return;
+    const svg = await buildSvgString(exportModel, config);
+    downloadBlob(
+      new Blob([svg], { type: 'image/svg+xml' }),
+      `${exportFileBase(exportModel.title)}.svg`,
+    );
+  }, [exportModel, config]);
 
   const handleExportPNG = useCallback(() => {
     // Implemented in M5
@@ -146,7 +144,7 @@ export default function App() {
     navigator.clipboard.writeText(code).catch(() => {});
   }, [code]);
 
-  const hasDiagram = !!(parseResult.model ?? lastValidModel);
+  const hasDiagram = !!exportModel;
 
   return (
     <div className="flex flex-col h-screen bg-slate-100 overflow-hidden">
