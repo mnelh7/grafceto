@@ -61,7 +61,7 @@ Data flows: DSL text → `parser.ts` → `GrafcetModel` → `layout.ts` → `Lay
 - **Compact**: `S0: "Label" / "Action"` / `T1: S0 -> S1 when "cond"`
 - **Bare transition**: `S0 -> S1 when "cond"` (auto-generates T-ids)
 
-Key types exported: `GrafcetStep`, `GrafcetTransition` (carries its 1-based source `line`), `GrafcetModel`, `ParseError`, `ParseResult`. Errors are line-numbered: missing/unquoted/unterminated conditions, unknown step refs, duplicate step/transition IDs, unclosed step `{` and grafcet blocks. Bare transitions get T-ids after the pass, skipping explicit IDs.
+Key types exported: `GrafcetStep`, `GrafcetTransition` (carries its 1-based source `line`), `GrafcetModel`, `ParseError`, `ParseResult`. A transition with no `when` defaults to condition `"1"`. Errors are line-numbered: an explicit `when` with a missing, unquoted, or unterminated condition (or trailing text), unknown step refs, duplicate step/transition IDs, unclosed step `{` and grafcet blocks. Bare transitions get T-ids after the pass, skipping explicit IDs.
 
 `model` must be `null` whenever `errors.length > 0`, so the app's last-valid-model tracking and the dimmed error state work correctly.
 
@@ -140,4 +140,4 @@ grafcet "Title" {
 }
 ```
 
-Comments use `//`. Step and transition IDs must be unique. Every transition needs `when "condition"` (quoted). Transition `from`/`to` can be a single ID or a bracketed list `[S1, S2]`.
+Comments use `//`. Step and transition IDs must be unique. `when "condition"` is optional (omitted → "1", always true); if present, the condition must be quoted. Transition `from`/`to` can be a single ID or a bracketed list `[S1, S2]`.

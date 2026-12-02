@@ -52,10 +52,11 @@ function parseIdList(s: string): string[] {
   return [trimmed];
 }
 
-// Reads the text after a transition's target: must be exactly `when "cond"`.
+// Reads the text after a transition's target. `when "cond"` is optional:
+// omitted → "1" (always true, IEC 60848). If present it must be exactly `when "cond"`.
 function parseCondition(rest: string): { condition: string } | { error: string } {
   const r = rest.trim();
-  if (!r) return { error: 'Missing condition: add when "…" after the target step' };
+  if (!r) return { condition: '1' };
   const ok = r.match(/^when\s+"([^"]*)"$/);
   if (ok) return { condition: ok[1] };
   if (/^when$/.test(r)) return { error: '`when` needs a quoted condition, e.g. when "start"' };

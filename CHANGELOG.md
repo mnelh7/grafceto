@@ -18,7 +18,15 @@ Entry format (Watch out is optional; everything else is required, 1–2 lines ea
 
 ## Session 1 — P0 bugs + vitest · spec 0002 · branch `fix/session-1-p0-bugs`
 
-### 2026-12-02 15:07 · 0002 acceptance · —
+### 2026-12-02 15:21 · 0002 pre-PR: optional `when` · —
+**Changed:** A transition with no `when` clause (all three forms) is valid again with condition `"1"`
+(always true, IEC 60848). An explicit `when` that is bare, unquoted, unterminated, or followed by text is still an error.
+**Files:** src/lib/parser.ts, src/lib/parser.test.ts, CLAUDE.md, spec 0002
+**State:** tests 31/31 · build ✓ · lint ✓
+**Watch out:** this reverses the T3 note below ("a transition with no `when` at all is now an error").
+**Next:** open the PR `fix/session-1-p0-bugs` → `main` (when asked), then Session 2 spec.
+
+### 2026-12-02 15:07 · 0002 acceptance · 056248a
 **Changed:** Session 1 closed out (docs only). Learning-log entry; CLAUDE.md reconciled (`npm test`,
 vitest + hook, `AppConfig` without `spacing`, export path, parser errors, Session 1 done / 2 next);
 PROOFCHECK and spec 0002 marked done.

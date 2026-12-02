@@ -49,7 +49,6 @@ describe('parse — transition conditions', () => {
     ['bare form, unterminated quote', 'S1 -> S0 when "abc', /unterminated/i],
     ['verbose, unterminated quote', 'transition T1 from S1 to S0 when "abc', /unterminated/i],
     ['compact, unquoted condition', 'T2: S1 -> S0 when abc', /quoted/],
-    ['no `when` clause at all', 'S1 -> S0', /missing condition/i],
     ['trailing garbage after condition', 'S1 -> S0 when "a" junk', /unexpected/i],
   ];
 
@@ -60,6 +59,14 @@ describe('parse — transition conditions', () => {
       expect(errors[0].line).toBe(4);
       expect(errors[0].message).toMatch(message);
       expect(model).toBeNull();
+    });
+  }
+
+  for (const line of ['S1 -> S0', 'T2: S1 -> S0', 'transition T1 from S1 to S0']) {
+    it(`no \`when\` clause (${line}) → valid, condition "1" (always true)`, () => {
+      const { model, errors } = parse(doc(line));
+      expect(errors).toEqual([]);
+      expect(model!.transitions[0].condition).toBe('1');
     });
   }
 

@@ -67,7 +67,7 @@ One commit each, in this order (T0 first so every later task can add a test).
       on the canvas ref inside a `useEffect` with cleanup.
       _Done when:_ `grep -n "onWheel" src/components/PreviewCanvas.tsx` returns nothing; manual:
       wheel over the canvas zooms and the page does not scroll (test in Chrome).
-- [x] **T3 — missing / unterminated condition is an error** — _done: parseCondition helper; missing `when`, bare `when`, unquoted, unterminated, trailing text all error on their line._ — `src/lib/parser.ts:169,217,233`
+- [x] **T3 — missing / unterminated condition is an error** — _done: parseCondition helper; bare `when`, unquoted, unterminated, trailing text all error on their line. No `when` at all → condition `"1"` (always true; revised 2026-12-02, was an error)._ — `src/lib/parser.ts:169,217,233`
       default the condition to `'1'` when `when` has no quoted string. Emit a line-numbered error
       for a bare `when` and for an unterminated quote; keep "no `when` clause at all" valid (if
       that is the current contract — confirm with the Hand Dryer example; if any example relies
@@ -145,7 +145,8 @@ Report back with exactly:
 - ✅ **T3 contract — resolved 2026-11-11**: no built-in example omits a quoted condition
   (`grep -n "when" src/examples.ts | grep -v '"'` only hits prose in a blurb). So a `when` with no
   quoted string, or no `when` at all, can both become line-numbered errors without breaking the
-  examples.
+  examples. **Revised 2026-12-02:** a missing `when` defaults to `"1"` (always true, IEC 60848
+  convention); only an explicit `when` with a bad or missing value is an error.
 - ⚠️ `renderToStaticMarkup` emits no `xmlns` on nested elements by default — ensure the root
   `<svg>` carries `xmlns="http://www.w3.org/2000/svg"` or the file won't open standalone.
 - ⚠️ Fonts in PNG export fall back to system fonts on canvas; acceptable for Session 1 (restyle
@@ -166,3 +167,5 @@ Report back with exactly:
   (replaced by the Syntax tab, Session 3).
 - 2026-12-02 — all tasks T0–T9 done; grafcet-reviewer pass: no blockers, one fix (SVG export
   try/catch, `bcc9606`); deferred items recorded in §8. Status → done.
+- 2026-12-02 — pre-PR: a transition with no `when` clause is valid again, condition `"1"`
+  (IEC 60848 "always true"); explicit `when` errors unchanged.
