@@ -16,6 +16,10 @@ Reason: several todo.md items (M10 palette strip, M12 Docs modal, Mermaid-blue s
 
 ## Session 1 — P0 behavior bugs (design-independent, do before restyling)
 
+> **Status: done 2026-12-02** — spec `docs/specs/0002-session-1-p0-bugs-and-vitest.md`, branch
+> `fix/session-1-p0-bugs`. All 8 items fixed (item 7: PNG implemented; item 8: `spacing` removed),
+> plus vitest (29 tests) and lint clean. Deferred follow-ups are in the spec's §8.
+
 Prompt:
 
 > Fix these bugs. Don't change any styling in this session.

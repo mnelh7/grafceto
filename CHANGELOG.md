@@ -18,7 +18,18 @@ Entry format (Watch out is optional; everything else is required, 1–2 lines ea
 
 ## Session 1 — P0 bugs + vitest · spec 0002 · branch `fix/session-1-p0-bugs`
 
-### 2026-12-02 15:05 · 0002 review fix · —
+### 2026-12-02 15:07 · 0002 acceptance · —
+**Changed:** Session 1 closed out (docs only). Learning-log entry; CLAUDE.md reconciled (`npm test`,
+vitest + hook, `AppConfig` without `spacing`, export path, parser errors, Session 1 done / 2 next);
+PROOFCHECK and spec 0002 marked done.
+**Files:** docs/learning-log.md, CLAUDE.md, design_handoff_grafceto/PROOFCHECK.md, spec 0002
+**State:** tests 29/29 · build ✓ · lint ✓
+**Watch out:** deferred review items live in spec 0002 §8: Session 3 (export error feedback,
+Ctrl+S tooltip with no shortcut, empty-editor empty state); Session 4 (text after closing `}`
+ignored, no warning when no step is `initial`).
+**Next:** open the PR `fix/session-1-p0-bugs` → `main` (when asked), then Session 2 spec.
+
+### 2026-12-02 15:05 · 0002 review fix · bcc9606
 **Changed:** `handleExportSVG` now catches failures (`console.error`), like `handleExportPNG`, so a
 rejected lazy `react-dom/server` import (offline, stale chunk after a deploy) is no longer an unhandled rejection.
 **Files:** src/App.tsx

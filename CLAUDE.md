@@ -9,9 +9,12 @@ npm run dev       # start Vite dev server with HMR
 npm run build     # tsc -b && vite build (type-check + bundle)
 npm run lint      # ESLint
 npm run preview   # serve the built output locally
+npm test          # vitest, single run (npm run test:watch for watch mode)
 ```
 
-No test framework is set up yet — vitest lands in PROOFCHECK Session 1. Until then, verify changes by running the dev server and testing in a browser.
+Tests are vitest in the Node environment (no jsdom), colocated as `src/lib/*.test.ts(x)`. They cover
+the parser, layout, and SVG export. UI behavior is still verified by hand in the dev server. A
+PostToolUse hook in `.claude/settings.json` runs `npm test` after any edit to `src/lib/*.ts` and blocks on failure.
 
 ## Project overview
 
@@ -58,7 +61,7 @@ Data flows: DSL text → `parser.ts` → `GrafcetModel` → `layout.ts` → `Lay
 - **Compact**: `S0: "Label" / "Action"` / `T1: S0 -> S1 when "cond"`
 - **Bare transition**: `S0 -> S1 when "cond"` (auto-generates T-ids)
 
-Key types exported: `GrafcetStep`, `GrafcetTransition`, `GrafcetModel`, `ParseError`, `ParseResult`.
+Key types exported: `GrafcetStep`, `GrafcetTransition` (carries its 1-based source `line`), `GrafcetModel`, `ParseError`, `ParseResult`. Errors are line-numbered: missing/unquoted/unterminated conditions, unknown step refs, duplicate step/transition IDs, unclosed step `{` and grafcet blocks. Bare transitions get T-ids after the pass, skipping explicit IDs.
 
 `model` must be `null` whenever `errors.length > 0`, so the app's last-valid-model tracking and the dimmed error state work correctly.
 
@@ -67,8 +70,9 @@ Key types exported: `GrafcetStep`, `GrafcetTransition`, `GrafcetModel`, `ParseEr
 ### App shell (`src/App.tsx`)
 
 - `parse(code)` runs inside `useMemo` on every keystroke
-- `lastValidModel` is kept in state so the preview stays visible (dimmed via opacity) while there are parse errors — there is no error card yet, just the dimming
-- `AppConfig` lives here and is passed down as props. Current shape: `{ showGrid, showActions, spacing: 'compact'|'comfortable', labelPosition: 'inside'|'below' }`. `spacing` is dead state — nothing reads it (PROOFCHECK Session 1 flags this for removal or wiring into `layout.ts`). The target shape (editor theme + text size, three diagram label toggles, export background) hasn't landed — that's Session 2/3 work.
+- `lastValidModel` is updated during render (not in an effect) so the preview stays visible (dimmed via opacity) while there are parse errors — there is no error card yet, just the dimming. It is display-only: never exported.
+- `AppConfig` lives here and is passed down as props. Current shape: `{ showGrid, showActions, labelPosition: 'inside'|'below' }`. The target shape (editor theme + text size, three diagram label toggles, export background) hasn't landed — that's Session 2/3 work.
+- **Export** (SVG + PNG) goes through `src/lib/exportDiagram.tsx`: a fresh `renderToStaticMarkup` of `GrafcetRenderer` (never the live, possibly dimmed DOM) on a white background; PNG draws that SVG onto an offscreen canvas at × `devicePixelRatio`. Filename = kebab-cased parsed title (fallback `grafcet`). Both buttons are disabled while the parse is invalid. `react-dom/server` is imported dynamically so it stays out of the main bundle. Failures only `console.error` (no user feedback until Session 3).
 - No localStorage persistence yet (Session 4)
 - The preview renders via `PreviewCanvas` (pan/zoom, toolbar, fit-view) wrapping `GrafcetRenderer` (SVG). No error card or help card yet — Session 3.
 
@@ -92,8 +96,8 @@ session to the Claude Code features it is meant to teach and explains which hand
 authoritative for what.
 
 - **Session 0** — retire `todo.md`, adopt the handoff docs — **done 2026-11-11**
-- **Session 1** — P0 behavior bugs (parser error handling, passive wheel listener, export defects), + vitest — **next**, spec `docs/specs/0002-session-1-p0-bugs-and-vitest.md`
-- **Session 2** — restyle to the real design system (tokens, fonts, component states, toolbar top-right)
+- **Session 1** — P0 behavior bugs (parser error handling, passive wheel listener, export defects), + vitest — **done 2026-12-02**, spec `docs/specs/0002-session-1-p0-bugs-and-vitest.md`
+- **Session 2** — restyle to the real design system (tokens, fonts, component states, toolbar top-right) — **next**
 - **Session 3** — missing surfaces: error card, clickable error rows, Syntax tab, Examples gallery, Config rebuild, help card, copy feedback, Ctrl/Cmd+S
 - **Session 4** — persistence, accessibility, edge-case hardening, pixel pass, Vercel deploy
 
@@ -136,4 +140,4 @@ grafcet "Title" {
 }
 ```
 
-Comments use `//`. Step IDs must be unique. Transition `from`/`to` can be a single ID or a bracketed list `[S1, S2]`.
+Comments use `//`. Step and transition IDs must be unique. Every transition needs `when "condition"` (quoted). Transition `from`/`to` can be a single ID or a bracketed list `[S1, S2]`.

@@ -3,7 +3,7 @@
 | Field           | Value                                                        |
 | --------------- | ------------------------------------------------------------ |
 | **ID**          | 0002                                                         |
-| **Status**      | ready                                                        |
+| **Status**      | done (2026-12-02)                                            |
 | **Milestone**   | PROOFCHECK Session 1 → CHECKLIST M2 (tests, error cases) + parts of M8 (export) |
 | **Created**     | 2026-11-11                                                   |
 | **Branch / PR** | `fix/session-1-p0-bugs` / _TBD_                              |
@@ -120,13 +120,13 @@ Report back with exactly:
 
 ## 5. Acceptance criteria (the whole spec is done when…)
 
-- [ ] `npm test` green (≥ 12 tests), `npm run build` clean, `npm run lint` clean.
-- [ ] Breaking any example in the editor keeps the previous diagram visible and dimmed; error
+- [x] `npm test` green (≥ 12 tests; 29), `npm run build` clean, `npm run lint` clean.
+- [x] Breaking any example in the editor keeps the previous diagram visible and dimmed; error
       rows show correct line numbers for every case in T3–T5.
-- [ ] Wheel zoom never scrolls the page.
-- [ ] SVG and PNG exports of the Hand Dryer open correctly, full opacity, white background,
+- [x] Wheel zoom never scrolls the page.
+- [x] SVG and PNG exports of the Hand Dryer open correctly, full opacity, white background,
       filename derived from the document title.
-- [ ] `git diff main...HEAD -- '*.css'` is empty (no styling touched).
+- [x] `git diff main...HEAD -- '*.css'` is empty (no styling touched).
 
 ## 6. Verification
 
@@ -151,8 +151,18 @@ Report back with exactly:
 - ⚠️ Fonts in PNG export fall back to system fonts on canvas; acceptable for Session 1 (restyle
   comes in Session 2; revisit font inlining in Session 4's pixel pass).
 
-## 8. Changelog
+## 8. Follow-ups (found in the Session 1 review, deliberately deferred)
+
+- **Session 3:** user-visible feedback when an export fails (today only `console.error`); the
+  "Export SVG (Ctrl+S)" tooltip names a shortcut that doesn't exist yet; an empty editor shows a
+  "Missing grafcet block" error instead of an empty state.
+- **Session 4:** text after the grafcet block's closing `}` is silently ignored; no warning when
+  no step is `initial` (layout falls back to `steps[0]`, so nothing crashes).
+
+## 9. Changelog
 
 - 2026-11-11 — spec created from PROOFCHECK Session 1 + PROMPTS M2/M8 verification gates.
   Supersedes spec 0001's T1/T2/T4 (export + disabled state); 0001's Docs panel is out of scope
   (replaced by the Syntax tab, Session 3).
+- 2026-12-02 — all tasks T0–T9 done; grafcet-reviewer pass: no blockers, one fix (SVG export
+  try/catch, `bcc9606`); deferred items recorded in §8. Status → done.

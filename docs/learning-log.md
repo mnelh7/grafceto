@@ -22,10 +22,13 @@ claims without pulling four files into the main context.
 
 **Reach for again:** "verify CLAUDE.md against the code" as the first step of any resumed project.
 
-## Session 1 — in progress (started 2026-12-01)
+## Session 1 — 2026-12-01 → 2026-12-02 — P0 bugs + vitest
 
-Spec: `docs/specs/0002-session-1-p0-bugs-and-vitest.md`. Done so far: git cleanup, T0 (vitest), hook.
+Spec: `docs/specs/0002-session-1-p0-bugs-and-vitest.md`. Branch `fix/session-1-p0-bugs`.
+**Used:** specs with per-task "done when" checks, vitest, a `PostToolUse` hook, the `Explore`
+agent for recon, the `grafcet-reviewer` subagent from a second session, CHANGELOG.md as a handoff log.
 
+**What surprised me**
 - **Two sessions, one working tree.** VS Code (Opus) builds; terminal (Sonnet) does read-only
   recon and review. Both see the same files, so only one may edit at a time — worktrees fix
   this in Session 2.
@@ -40,7 +43,28 @@ Spec: `docs/specs/0002-session-1-p0-bugs-and-vitest.md`. Done so far: git cleanu
   exit code: 2 plus a test failure on stderr when broken, 0 and silent when green. Don't rely on
   `$CLAUDE_PROJECT_DIR` — it is the launch folder, not the repo root. Derive the root from the
   edited file's own path with `git rev-parse`.
+- **The hook is noisy mid-change.** During a multi-edit refactor it reports failures for
+  half-finished states. That's expected: only the result after the last edit matters.
 - **The auto-mode safety check blocks remote branch deletion** even after a "cleanup" request.
   Destructive remote actions stay a manual step.
 - **Running the full gate early finds inherited debt.** Lint was already red on `main`
   (6 errors); added to the spec as T9 rather than ignored.
+- **A spec's literal check can be too literal.** T2's `grep onWheel` also matched my own handler
+  name and comment. Treat the check as intent, but make it pass honestly (rename, don't skip).
+- **Bundle size is a test too.** A static `react-dom/server` import nearly doubled the main bundle
+  (218 → 408 kB). A dynamic `import()` moved it into a separate chunk loaded on first export.
+- **A manual check can disagree with the spec.** Testing "disabled export" exposed that the
+  README says export is disabled while the parse is invalid, which the code didn't do. The
+  handoff docs beat my instructions; read them before writing a manual check.
+- **A second-opinion review earns its keep.** `grafcet-reviewer` found no blockers but caught one
+  real gap (SVG export could fail with an unhandled rejection) and a handful of deferrable
+  issues, now recorded in the spec's follow-ups instead of lost.
+- **CHANGELOG.md as a handoff log.** One timestamped entry per change (state, traps, next task)
+  makes it cheap for a fresh session, or a `/compact`ed one, to pick up exactly where work stopped.
+
+**Cost:** moderate. One task per commit with a manual check in between was slow but kept every
+diff small enough to review. The hook's full test run is ~150 ms, so it costs nothing.
+
+**Reach for again:** test-first per task with a hook that runs the tests; a reviewer subagent
+before every PR; the CHANGELOG entry as the last step of every commit. Next to learn: a `Stop`
+hook (or git pre-commit) to enforce the CHANGELOG rule, and worktrees for parallel sessions.
