@@ -85,10 +85,10 @@ One commit each, in this order (T0 first so every later task can add a test).
       `renderToStaticMarkup(<GrafcetRenderer … faded={false} />)`, prepend a full-size white
       `<rect>`, name the file from the **parsed** title kebab-cased (fallback `grafcet.svg`), not
       `activeExample.title`.
-      _Done when:_ manual: break the doc → export → opened file is full opacity; change the title
+      _Done when:_ ~~manual: break the doc → export → opened file is full opacity;~~ (superseded by T7: export is disabled while broken); change the title
       to `"Foo Bar"` → download is `foo-bar.svg`; `grep -n "activeExample" src/App.tsx` shows it
       no longer drives the filename.
-- [ ] **T7 — Export PNG** — SVG string (from T6) → `Image` → offscreen `<canvas>` at natural size
+- [x] **T7 — Export PNG** — _done: `buildPngBlob` (offscreen canvas × devicePixelRatio). Both export buttons now disabled while the parse is invalid (README §45 rule, decided 2026-12-02), so the dimmed last-valid diagram is never exported._ — SVG string (from T6) → `Image` → offscreen `<canvas>` at natural size
       (× `devicePixelRatio`) → `toBlob` → download `{kebab-title}.png`.
       _Done when:_ manual: PNG downloads and contains only the diagram on white; button still
       disabled when `hasDiagram` is false.
