@@ -101,3 +101,76 @@ describe('parse — transitions carry their source line', () => {
     expect(model!.transitions.map((t) => t.line)).toEqual([4, 5, 6]);
   });
 });
+
+describe('parse — structural detections', () => {
+  const expectOneError = (src: string, line: number, message: RegExp) => {
+    const { model, errors } = parse(src);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].line).toBe(line);
+    expect(errors[0].message).toMatch(message);
+    expect(model).toBeNull();
+  };
+
+  it('duplicate transition ID → error on the second occurrence', () => {
+    expectOneError(
+      [
+        'grafcet "T" {',
+        '  initial S0: "Idle"',
+        '  S1: "Run"',
+        '  T1: S0 -> S1 when "a"',
+        '  T1: S1 -> S0 when "b"', // 5
+        '}',
+      ].join('\n'),
+      5,
+      /duplicate transition id: T1/i,
+    );
+  });
+
+  it('unterminated `{` step block → error on the step’s opening line', () => {
+    expectOneError(
+      [
+        'grafcet "T" {',
+        '  initial step S0 "Idle" {', // 2
+        '    action "Wait"',
+        '  step S1 "Run" {',
+        '  }',
+        '  S0 -> S1 when "a"',
+        '  S1 -> S0 when "b"',
+        '}',
+      ].join('\n'),
+      2,
+      /step S0.*missing its closing \}/i,
+    );
+  });
+
+  it('missing closing `}` of the grafcet block → error on the header line', () => {
+    expectOneError(
+      ['grafcet "T" {', '  initial S0: "Idle"', '  S0 -> S0 when "a"'].join('\n'),
+      1,
+      /grafcet block.*never closed/i,
+    );
+  });
+
+  it('a brace-less verbose step before the closing `}` is still valid', () => {
+    const { model, errors } = parse(
+      ['grafcet "T" {', '  initial step S0 "Idle"', '  S0 -> S0 when "a"', '}'].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(model!.steps.map((s) => s.id)).toEqual(['S0']);
+  });
+
+  it('auto-numbered bare transitions never collide with explicit IDs', () => {
+    const { model, errors } = parse(
+      [
+        'grafcet "T" {',
+        '  initial S0: "Idle"',
+        '  S1: "Run"',
+        '  S0 -> S1 when "a"',
+        '  T1: S1 -> S0 when "b"',
+        '}',
+      ].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(model!.transitions.map((t) => t.id)).toEqual(['T2', 'T1']);
+  });
+});

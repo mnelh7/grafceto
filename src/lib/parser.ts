@@ -65,6 +65,11 @@ function parseCondition(rest: string): { condition: string } | { error: string }
   return { error: `Unexpected text after transition target: ${r.slice(0, 60)}` };
 }
 
+// True for lines that start a step or transition (any syntax form).
+function looksLikeDeclaration(s: string): boolean {
+  return /^(initial\s+)?step\s|^transition\s|^(initial\s+)?\w+\s*:|->/.test(s);
+}
+
 // ──────────────────────────────────────────────────────────
 // Main parser
 // ──────────────────────────────────────────────────────────
@@ -82,7 +87,9 @@ export function parse(source: string): ParseResult {
   let currentStep: GrafcetStep | null = null;
   let currentStepLineNum = 0;
 
-  let transitionCounter = 0;
+  // Bare transitions get their T-id after the pass, skipping explicit IDs.
+  const autoIdTransitions: GrafcetTransition[] = [];
+  let grafcetClosed = false;
   let stepIdSet = new Set<string>();
 
   function addError(lineNum: number, msg: string) {
@@ -131,8 +138,8 @@ export function parse(source: string): ParseResult {
     const openBraces = (raw.match(/\{/g) || []).length;
     const closeBraces = (raw.match(/\}/g) || []).length;
 
-    // Closing a step block
-    if (trimmed === '}' && currentStep) {
+    // Closing a step block (only a step opened with `{` sits at depth ≥ 2)
+    if (trimmed === '}' && currentStep && blockDepth >= 2) {
       blockDepth += openBraces - closeBraces;
       finalizeStep();
       continue;
@@ -143,6 +150,7 @@ export function parse(source: string): ParseResult {
     if (blockDepth <= 0 && trimmed === '}') {
       // End of grafcet block
       finalizeStep();
+      grafcetClosed = true;
       break;
     }
 
@@ -151,8 +159,18 @@ export function parse(source: string): ParseResult {
       const actionMatch = trimmed.match(/^action\s+"([^"]+)"/);
       if (actionMatch) {
         currentStep.actions.push(actionMatch[1]);
+        continue;
       }
-      continue;
+      if (!looksLikeDeclaration(trimmed)) {
+        addError(i, `Unrecognized syntax inside step ${currentStep.id}: ${trimmed.slice(0, 60)}`);
+        continue;
+      }
+      // A step/transition declaration inside a step body means the step's `{`
+      // was never closed. Report it once, close the step, and parse this line
+      // as a top-level declaration so one missing `}` yields one error.
+      addError(currentStepLineNum, `Step ${currentStep.id} block is missing its closing }`);
+      blockDepth -= 1;
+      finalizeStep();
     }
 
     // ── VERBOSE STEP ─────────────────────────────────────
@@ -243,13 +261,15 @@ export function parse(source: string): ParseResult {
     );
     if (bareTransMatch) {
       finalizeStep();
-      transitionCounter++;
-      const id = `T${transitionCounter}`;
       const from = parseIdList(bareTransMatch[1]);
       const to = parseIdList(bareTransMatch[2]);
       const cond = parseCondition(bareTransMatch[3]);
       if ('error' in cond) addError(i, cond.error);
-      else model.transitions.push({ id, from, to, condition: cond.condition, line: i + 1 });
+      else {
+        const t = { id: '', from, to, condition: cond.condition, line: i + 1 };
+        model.transitions.push(t);
+        autoIdTransitions.push(t);
+      }
       continue;
     }
 
@@ -268,7 +288,30 @@ export function parse(source: string): ParseResult {
     }
   }
 
+  if (currentStep && blockDepth >= 2) {
+    addError(currentStepLineNum, `Step ${currentStep.id} block is missing its closing }`);
+  }
   finalizeStep();
+
+  if (!grafcetClosed) {
+    addError(grafcetHeaderLine, `grafcet block opened on line ${grafcetHeaderLine + 1} is never closed: add a final }`);
+  }
+
+  // ── Transition IDs ────────────────────────────────────────
+  const usedTransitionIds = new Set<string>();
+  for (const t of model.transitions) {
+    if (autoIdTransitions.includes(t)) continue;
+    if (usedTransitionIds.has(t.id)) {
+      errors.push({ line: t.line, message: `Duplicate transition ID: ${t.id}` });
+    }
+    usedTransitionIds.add(t.id);
+  }
+  let autoN = 1;
+  for (const t of autoIdTransitions) {
+    while (usedTransitionIds.has(`T${autoN}`)) autoN++;
+    t.id = `T${autoN}`;
+    usedTransitionIds.add(t.id);
+  }
 
   // ── Validation ────────────────────────────────────────────
   for (const t of model.transitions) {

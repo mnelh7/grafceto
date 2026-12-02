@@ -78,7 +78,7 @@ One commit each, in this order (T0 first so every later task can add a test).
       the transition's line on `GrafcetTransition` and use it.
       _Done when:_ test asserts the unknown-ref error's `line` equals the transition's 1-based line;
       `grep -n "line: 0" src/lib/parser.ts` returns nothing.
-- [ ] **T5 — more detections** — duplicate transition IDs; unterminated `{` step block; missing
+- [x] **T5 — more detections** — _done: duplicate transition IDs, unclosed step `{` (one error + recovery), unclosed grafcet block; bare T-ids now skip explicit IDs._ — duplicate transition IDs; unterminated `{` step block; missing
       closing `}` of the `grafcet` block.
       _Done when:_ three tests, each asserting one line-numbered error and `model === null`.
 - [ ] **T6 — SVG export from a clean render** — `src/App.tsx:124-137`: build the SVG string with
