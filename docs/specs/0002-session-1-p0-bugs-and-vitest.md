@@ -92,8 +92,9 @@ One commit each, in this order (T0 first so every later task can add a test).
       (× `devicePixelRatio`) → `toBlob` → download `{kebab-title}.png`.
       _Done when:_ manual: PNG downloads and contains only the diagram on white; button still
       disabled when `hasDiagram` is false.
-- [ ] **T8 — remove dead `spacing` config** — `src/App.tsx:97,104`, `src/components/EditorPanel.tsx:211-219`.
+- [x] **T8 — remove dead `spacing` config** — `src/App.tsx:97,104`, `src/components/EditorPanel.tsx:211-219`.
       _Done when:_ `grep -rn "spacing" src/ | grep -v letter-spacing` returns nothing; build clean.
+      _Done:_ removed from `AppConfig`, `DEFAULT_CONFIG`, the Config tab radio and the export test fixture; `Toggle` + `RadioGroup` hoisted to module scope (T9 EditorPanel part).
 - [ ] **T9 — lint clean** — 6 errors already on `main` (found during T0):
       `App.tsx:118` setState-in-effect for `lastValidModel` (derive it during render instead, e.g.
       a ref or the "store previous value in state" pattern; do it with T1 since T1 changes that contract),

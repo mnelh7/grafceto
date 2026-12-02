@@ -95,14 +95,12 @@ function LoadExampleMenu({ onSelect }: LoadExampleMenuProps) {
 export interface AppConfig {
   showGrid: boolean;
   showActions: boolean;
-  spacing: 'compact' | 'comfortable';
   labelPosition: 'inside' | 'below';
 }
 
 const DEFAULT_CONFIG: AppConfig = {
   showGrid: true,
   showActions: true,
-  spacing: 'comfortable',
   labelPosition: 'below',
 };
 

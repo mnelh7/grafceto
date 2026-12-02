@@ -18,7 +18,15 @@ Entry format (Watch out is optional; everything else is required, 1–2 lines ea
 
 ## Session 1 — P0 bugs + vitest · spec 0002 · branch `fix/session-1-p0-bugs`
 
-### 2026-12-02 14:40 · changelog · —
+### 2026-12-02 14:46 · 0002 T8 (+ T9 EditorPanel part) · —
+**Changed:** Removed the dead `spacing` config (nothing read it) and its Config-tab radio. Hoisted
+`Toggle` and `RadioGroup` out of `ConfigTab` to module scope (components defined inside a component remount every render).
+**Files:** src/App.tsx, src/components/EditorPanel.tsx, src/lib/exportDiagram.test.tsx, spec 0002
+**State:** tests 29/29 · build ✓ · lint ✗ (1: `let stepIdSet` in parser)
+**Watch out:** Session 2/3 rebuilds the Config tab; don't re-add `spacing` unless it's wired into `layout.ts`.
+**Next:** T9 — `let stepIdSet` → `const` so `npm run lint` exits 0.
+
+### 2026-12-02 14:40 · changelog · 53c46d8
 **Changed:** Added this CHANGELOG.md (backfilled T0–T7) and a CLAUDE.md rule to read and update it.
 **Files:** CHANGELOG.md, CLAUDE.md
 **State:** tests 29/29 · build ✓ · lint ✗ (5: `Toggle` ×4 in EditorPanel, `let stepIdSet` in parser)

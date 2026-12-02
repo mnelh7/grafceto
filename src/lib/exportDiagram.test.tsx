@@ -7,7 +7,6 @@ import type { AppConfig } from '../App';
 const config: AppConfig = {
   showGrid: true,
   showActions: true,
-  spacing: 'comfortable',
   labelPosition: 'below',
 };
 

@@ -140,62 +140,62 @@ function CodeEditor({ code, onChange }: { code: string; onChange: (v: string) =>
 }
 
 // ── Config tab ───────────────────────────────────────────────
-function ConfigTab({ config, onChange }: { config: AppConfig; onChange: (c: AppConfig) => void }) {
-  function Toggle({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
-    return (
-      <label className="flex items-center justify-between py-2.5 cursor-pointer group">
-        <span className="text-sm text-slate-700 group-hover:text-slate-900">{label}</span>
-        <button
-          role="switch"
-          aria-checked={checked}
-          onClick={onToggle}
-          className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-blue-500 ${
-            checked ? 'bg-blue-500' : 'bg-slate-200'
+function Toggle({ label, checked, onToggle }: { label: string; checked: boolean; onToggle: () => void }) {
+  return (
+    <label className="flex items-center justify-between py-2.5 cursor-pointer group">
+      <span className="text-sm text-slate-700 group-hover:text-slate-900">{label}</span>
+      <button
+        role="switch"
+        aria-checked={checked}
+        onClick={onToggle}
+        className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-blue-500 ${
+          checked ? 'bg-blue-500' : 'bg-slate-200'
+        }`}
+      >
+        <span
+          className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
+            checked ? 'translate-x-4' : 'translate-x-1'
           }`}
-        >
-          <span
-            className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
-              checked ? 'translate-x-4' : 'translate-x-1'
+        />
+      </button>
+    </label>
+  );
+}
+
+function RadioGroup<T extends string>({
+  label,
+  value,
+  options,
+  onChange: onChangeRadio,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="py-2.5">
+      <p className="text-sm text-slate-700 mb-2">{label}</p>
+      <div className="flex gap-2">
+        {options.map(o => (
+          <button
+            key={o.value}
+            onClick={() => onChangeRadio(o.value)}
+            className={`flex-1 py-1.5 text-xs rounded-md border transition-colors ${
+              value === o.value
+                ? 'bg-blue-500 text-white border-blue-500'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
             }`}
-          />
-        </button>
-      </label>
-    );
-  }
-
-  function RadioGroup<T extends string>({
-    label,
-    value,
-    options,
-    onChange: onChangeRadio,
-  }: {
-    label: string;
-    value: T;
-    options: { value: T; label: string }[];
-    onChange: (v: T) => void;
-  }) {
-    return (
-      <div className="py-2.5">
-        <p className="text-sm text-slate-700 mb-2">{label}</p>
-        <div className="flex gap-2">
-          {options.map(o => (
-            <button
-              key={o.value}
-              onClick={() => onChangeRadio(o.value)}
-              className={`flex-1 py-1.5 text-xs rounded-md border transition-colors ${
-                value === o.value
-                  ? 'bg-blue-500 text-white border-blue-500'
-                  : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
-              }`}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
+          >
+            {o.label}
+          </button>
+        ))}
       </div>
-    );
-  }
+    </div>
+  );
+}
 
+function ConfigTab({ config, onChange }: { config: AppConfig; onChange: (c: AppConfig) => void }) {
   return (
     <div className="flex-1 overflow-y-auto px-4 py-2 divide-y divide-slate-100">
       <Toggle
@@ -207,15 +207,6 @@ function ConfigTab({ config, onChange }: { config: AppConfig; onChange: (c: AppC
         label="Show action boxes"
         checked={config.showActions}
         onToggle={() => onChange({ ...config, showActions: !config.showActions })}
-      />
-      <RadioGroup
-        label="Spacing"
-        value={config.spacing}
-        options={[
-          { value: 'compact', label: 'Compact' },
-          { value: 'comfortable', label: 'Comfortable' },
-        ]}
-        onChange={v => onChange({ ...config, spacing: v })}
       />
       <RadioGroup
         label="Step labels"
