@@ -18,7 +18,13 @@ Entry format (Watch out is optional; everything else is required, 1–2 lines ea
 
 ## Session 1 — P0 bugs + vitest · spec 0002 · branch `fix/session-1-p0-bugs`
 
-### 2026-12-02 14:46 · 0002 T8 (+ T9 EditorPanel part) · —
+### 2026-12-02 14:53 · 0002 T9 · —
+**Changed:** `let stepIdSet` → `const` in the parser (never reassigned). Lint is now clean; all spec 0002 tasks done.
+**Files:** src/lib/parser.ts, spec 0002
+**State:** tests 29/29 · build ✓ · lint ✓
+**Next:** Session 1 acceptance: grafcet-reviewer pass on the branch, learning-log entry, reconcile CLAUDE.md (stale: `spacing`, exports, "no test framework") + PROOFCHECK, then PR.
+
+### 2026-12-02 14:46 · 0002 T8 (+ T9 EditorPanel part) · 5ce2e86
 **Changed:** Removed the dead `spacing` config (nothing read it) and its Config-tab radio. Hoisted
 `Toggle` and `RadioGroup` out of `ConfigTab` to module scope (components defined inside a component remount every render).
 **Files:** src/App.tsx, src/components/EditorPanel.tsx, src/lib/exportDiagram.test.tsx, spec 0002

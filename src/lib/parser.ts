@@ -90,7 +90,7 @@ export function parse(source: string): ParseResult {
   // Bare transitions get their T-id after the pass, skipping explicit IDs.
   const autoIdTransitions: GrafcetTransition[] = [];
   let grafcetClosed = false;
-  let stepIdSet = new Set<string>();
+  const stepIdSet = new Set<string>();
 
   function addError(lineNum: number, msg: string) {
     errors.push({ line: lineNum + 1, message: msg });
