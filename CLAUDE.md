@@ -111,6 +111,9 @@ the full guide. In short:
 - **Plan mode** (Shift+Tab) for any non-trivial task before editing; the `Explore` / `Plan` agents
   help with recon and planning.
 - **`grafcet-reviewer`** subagent reviews diffs against this project's constraints before a PR.
+- **`CHANGELOG.md` is the handoff log.** Before changing anything, read its latest entry (state,
+  traps, next task). After each change, add an entry at the top in the same commit, using the
+  format at the head of that file. Get the timestamp from `date "+%Y-%m-%d %H:%M"`; never guess it.
 - **One spec at a time, one task per commit.** When you ship, reconcile the spec status,
   `PROOFCHECK.md`, and this file (`CLAUDE.md`) in the same change — stale memory misleads every
   future session.
