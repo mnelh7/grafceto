@@ -34,8 +34,21 @@ export interface ParseResult {
 // Tokenizer helpers
 // ──────────────────────────────────────────────────────────
 
+// Cuts a `//` comment, but only one outside "quotes" (so `when "a // b"` survives).
 function stripInlineComment(s: string): string {
-  return s.replace(/\/\/.*$/, '').trimEnd();
+  let inQuote = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '"') inQuote = !inQuote;
+    else if (!inQuote && s[i] === '/' && s[i + 1] === '/') return s.slice(0, i).trimEnd();
+  }
+  return s.trimEnd();
+}
+
+// Counts `ch` outside "quotes", so a brace in a label or condition isn't structure.
+function countOutsideQuotes(s: string, ch: string): number {
+  let n = 0;
+  for (const c of s.replace(/"[^"]*"/g, '')) if (c === ch) n++;
+  return n;
 }
 
 function unquote(s: string): string {
@@ -136,8 +149,8 @@ export function parse(source: string): ParseResult {
     if (!trimmed) continue;
 
     // Track braces for block depth
-    const openBraces = (raw.match(/\{/g) || []).length;
-    const closeBraces = (raw.match(/\}/g) || []).length;
+    const openBraces = countOutsideQuotes(raw, '{');
+    const closeBraces = countOutsideQuotes(raw, '}');
 
     // Closing a step block (only a step opened with `{` sits at depth ≥ 2)
     if (trimmed === '}' && currentStep && blockDepth >= 2) {
@@ -157,6 +170,8 @@ export function parse(source: string): ParseResult {
 
     // Inside a step body (action lines)
     if (currentStep && blockDepth >= 2) {
+      // `step S1 "Run"` with its `{` on the next line
+      if (trimmed === '{') continue;
       const actionMatch = trimmed.match(/^action\s+"([^"]+)"/);
       if (actionMatch) {
         currentStep.actions.push(actionMatch[1]);

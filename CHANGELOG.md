@@ -18,7 +18,18 @@ Entry format (Watch out is optional; everything else is required, 1–2 lines ea
 
 ## Session 1 — P0 bugs + vitest · spec 0002 · branch `fix/session-1-p0-bugs`
 
-### 2026-12-02 15:21 · 0002 pre-PR: optional `when` · —
+### 2026-12-02 16:14 · 0002 PR #3 review fixes · —
+**Changed:** Braces inside "quotes" no longer count as block structure (a `}` in a label silently
+dropped later transitions; a `{` failed a valid parse). A step's `{` may sit on its own line again.
+`//` inside quotes is no longer cut as a comment.
+**Files:** src/lib/parser.ts, src/lib/parser.test.ts
+**State:** tests 35/35 · build ✓ · lint ✓
+**Watch out:** left for later sessions (pre-existing or minor): empty `[ , ]` id list passes
+validation (Session 4); fit-view resets on every valid keystroke (Session 3/4); errors aren't
+sorted by line (Session 3); filename drops accents; object URL revoked at 0 ms (Session 4).
+**Next:** merge PR #3 (author), then Session 2 spec.
+
+### 2026-12-02 15:21 · 0002 pre-PR: optional `when` · 495f700
 **Changed:** A transition with no `when` clause (all three forms) is valid again with condition `"1"`
 (always true, IEC 60848). An explicit `when` that is bare, unquoted, unterminated, or followed by text is still an error.
 **Files:** src/lib/parser.ts, src/lib/parser.test.ts, CLAUDE.md, spec 0002

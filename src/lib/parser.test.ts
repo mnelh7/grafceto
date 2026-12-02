@@ -166,6 +166,47 @@ describe('parse — structural detections', () => {
     expect(model!.steps.map((s) => s.id)).toEqual(['S0']);
   });
 
+  it('a `}` inside a quoted label is text, not a block close', () => {
+    const { model, errors } = parse(
+      [
+        'grafcet "T" {',
+        '  initial S0: "Idle }"',
+        '  step S1 "Run" {',
+        '    action "x"',
+        '  }',
+        '  S0 -> S1',
+        '  S1 -> S0',
+        '}',
+      ].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(model!.transitions).toHaveLength(2);
+  });
+
+  it('a `{` inside a quoted label or condition is text, not a block open', () => {
+    const { model, errors } = parse(
+      ['grafcet "T" {', '  initial S0: "Idle {"', '  S0 -> S0 when "x {"', '}'].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(model!.transitions[0].condition).toBe('x {');
+  });
+
+  it('a step whose `{` sits on the next line is valid', () => {
+    const { model, errors } = parse(
+      ['grafcet "T" {', '  initial step S0 "A"', '  {', '    action "x"', '  }', '  S0 -> S0', '}'].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(model!.steps[0].actions).toEqual(['x']);
+  });
+
+  it('`//` inside quotes is text; a `//` after them is still a comment', () => {
+    const { model, errors } = parse(
+      ['grafcet "T" {', '  initial S0: "Idle"', '  S0 -> S0 when "a // b" // note', '}'].join('\n'),
+    );
+    expect(errors).toEqual([]);
+    expect(model!.transitions[0].condition).toBe('a // b');
+  });
+
   it('auto-numbered bare transitions never collide with explicit IDs', () => {
     const { model, errors } = parse(
       [
