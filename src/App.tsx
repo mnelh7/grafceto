@@ -128,11 +128,16 @@ export default function App() {
 
   const handleExportSVG = useCallback(async () => {
     if (!exportModel) return;
-    const svg = await buildSvgString(exportModel, config);
-    downloadBlob(
-      new Blob([svg], { type: 'image/svg+xml' }),
-      `${exportFileBase(exportModel.title)}.svg`,
-    );
+    try {
+      const svg = await buildSvgString(exportModel, config);
+      downloadBlob(
+        new Blob([svg], { type: 'image/svg+xml' }),
+        `${exportFileBase(exportModel.title)}.svg`,
+      );
+    } catch (err) {
+      // e.g. the lazy react-dom/server chunk failed to load (offline, stale deploy)
+      console.error(err);
+    }
   }, [exportModel, config]);
 
   const handleExportPNG = useCallback(async () => {

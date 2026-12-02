@@ -18,7 +18,15 @@ Entry format (Watch out is optional; everything else is required, 1–2 lines ea
 
 ## Session 1 — P0 bugs + vitest · spec 0002 · branch `fix/session-1-p0-bugs`
 
-### 2026-12-02 14:53 · 0002 T9 · —
+### 2026-12-02 15:05 · 0002 review fix · —
+**Changed:** `handleExportSVG` now catches failures (`console.error`), like `handleExportPNG`, so a
+rejected lazy `react-dom/server` import (offline, stale chunk after a deploy) is no longer an unhandled rejection.
+**Files:** src/App.tsx
+**State:** tests 29/29 · build ✓ · lint ✓
+**Watch out:** still no user-visible export error; that's Session 3.
+**Next:** Session 1 acceptance (docs only): learning log, CLAUDE.md, PROOFCHECK, spec 0002 status.
+
+### 2026-12-02 14:53 · 0002 T9 · 7f80704
 **Changed:** `let stepIdSet` → `const` in the parser (never reassigned). Lint is now clean; all spec 0002 tasks done.
 **Files:** src/lib/parser.ts, spec 0002
 **State:** tests 29/29 · build ✓ · lint ✓
