@@ -84,22 +84,30 @@ export default function PreviewCanvas({ model, lastValidModel, hasErrors, config
     panStart.current = null;
   }, []);
 
-  // Zoom via scroll wheel — keeps cursor point stationary
-  const onWheel = useCallback((e: React.WheelEvent) => {
-    e.preventDefault();
-    const rect = containerRef.current!.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-    setTransform(t => {
+  // Zoom via scroll wheel — keeps cursor point stationary.
+  // Native listener, not the React wheel prop: React attaches wheel handlers as
+  // passive, so preventDefault() is ignored there and the page scrolls too.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const handleWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
       const factor = e.deltaY < 0 ? 1.1 : 0.91;
-      const newScale = clampScale(t.scale * factor);
-      const ratio = newScale / t.scale;
-      return {
-        scale: newScale,
-        x: mx - (mx - t.x) * ratio,
-        y: my - (my - t.y) * ratio,
-      };
-    });
+      setTransform(t => {
+        const newScale = clampScale(t.scale * factor);
+        const ratio = newScale / t.scale;
+        return {
+          scale: newScale,
+          x: mx - (mx - t.x) * ratio,
+          y: my - (my - t.y) * ratio,
+        };
+      });
+    };
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
   }, []);
 
   const zoomIn = () => setTransform(t => {
@@ -129,7 +137,6 @@ export default function PreviewCanvas({ model, lastValidModel, hasErrors, config
         onMouseMove={onMouseMove}
         onMouseUp={onMouseUp}
         onMouseLeave={onMouseUp}
-        onWheel={onWheel}
       >
         {activeModel ? (
           <div

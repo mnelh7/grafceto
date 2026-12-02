@@ -10,6 +10,8 @@ export interface GrafcetTransition {
   from: string[];
   to: string[];
   condition: string;
+  /** 1-based source line, used to locate post-pass validation errors. */
+  line: number;
 }
 
 export interface GrafcetModel {
@@ -32,8 +34,21 @@ export interface ParseResult {
 // Tokenizer helpers
 // ──────────────────────────────────────────────────────────
 
+// Cuts a `//` comment, but only one outside "quotes" (so `when "a // b"` survives).
 function stripInlineComment(s: string): string {
-  return s.replace(/\/\/.*$/, '').trimEnd();
+  let inQuote = false;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '"') inQuote = !inQuote;
+    else if (!inQuote && s[i] === '/' && s[i + 1] === '/') return s.slice(0, i).trimEnd();
+  }
+  return s.trimEnd();
+}
+
+// Counts `ch` outside "quotes", so a brace in a label or condition isn't structure.
+function countOutsideQuotes(s: string, ch: string): number {
+  let n = 0;
+  for (const c of s.replace(/"[^"]*"/g, '')) if (c === ch) n++;
+  return n;
 }
 
 function unquote(s: string): string {
@@ -48,6 +63,25 @@ function parseIdList(s: string): string[] {
     return trimmed.slice(1, -1).split(',').map(x => x.trim()).filter(Boolean);
   }
   return [trimmed];
+}
+
+// Reads the text after a transition's target. `when "cond"` is optional:
+// omitted → "1" (always true, IEC 60848). If present it must be exactly `when "cond"`.
+function parseCondition(rest: string): { condition: string } | { error: string } {
+  const r = rest.trim();
+  if (!r) return { condition: '1' };
+  const ok = r.match(/^when\s+"([^"]*)"$/);
+  if (ok) return { condition: ok[1] };
+  if (/^when$/.test(r)) return { error: '`when` needs a quoted condition, e.g. when "start"' };
+  if (/^when\s+"[^"]*$/.test(r)) return { error: 'Unterminated quote in condition' };
+  if (/^when\s+"[^"]*"/.test(r)) return { error: `Unexpected text after condition: ${r.slice(0, 60)}` };
+  if (/^when\s/.test(r)) return { error: 'Condition must be quoted, e.g. when "start"' };
+  return { error: `Unexpected text after transition target: ${r.slice(0, 60)}` };
+}
+
+// True for lines that start a step or transition (any syntax form).
+function looksLikeDeclaration(s: string): boolean {
+  return /^(initial\s+)?step\s|^transition\s|^(initial\s+)?\w+\s*:|->/.test(s);
 }
 
 // ──────────────────────────────────────────────────────────
@@ -67,8 +101,10 @@ export function parse(source: string): ParseResult {
   let currentStep: GrafcetStep | null = null;
   let currentStepLineNum = 0;
 
-  let transitionCounter = 0;
-  let stepIdSet = new Set<string>();
+  // Bare transitions get their T-id after the pass, skipping explicit IDs.
+  const autoIdTransitions: GrafcetTransition[] = [];
+  let grafcetClosed = false;
+  const stepIdSet = new Set<string>();
 
   function addError(lineNum: number, msg: string) {
     errors.push({ line: lineNum + 1, message: msg });
@@ -113,11 +149,11 @@ export function parse(source: string): ParseResult {
     if (!trimmed) continue;
 
     // Track braces for block depth
-    const openBraces = (raw.match(/\{/g) || []).length;
-    const closeBraces = (raw.match(/\}/g) || []).length;
+    const openBraces = countOutsideQuotes(raw, '{');
+    const closeBraces = countOutsideQuotes(raw, '}');
 
-    // Closing a step block
-    if (trimmed === '}' && currentStep) {
+    // Closing a step block (only a step opened with `{` sits at depth ≥ 2)
+    if (trimmed === '}' && currentStep && blockDepth >= 2) {
       blockDepth += openBraces - closeBraces;
       finalizeStep();
       continue;
@@ -128,16 +164,29 @@ export function parse(source: string): ParseResult {
     if (blockDepth <= 0 && trimmed === '}') {
       // End of grafcet block
       finalizeStep();
+      grafcetClosed = true;
       break;
     }
 
     // Inside a step body (action lines)
     if (currentStep && blockDepth >= 2) {
+      // `step S1 "Run"` with its `{` on the next line
+      if (trimmed === '{') continue;
       const actionMatch = trimmed.match(/^action\s+"([^"]+)"/);
       if (actionMatch) {
         currentStep.actions.push(actionMatch[1]);
+        continue;
       }
-      continue;
+      if (!looksLikeDeclaration(trimmed)) {
+        addError(i, `Unrecognized syntax inside step ${currentStep.id}: ${trimmed.slice(0, 60)}`);
+        continue;
+      }
+      // A step/transition declaration inside a step body means the step's `{`
+      // was never closed. Report it once, close the step, and parse this line
+      // as a top-level declaration so one missing `}` yields one error.
+      addError(currentStepLineNum, `Step ${currentStep.id} block is missing its closing }`);
+      blockDepth -= 1;
+      finalizeStep();
     }
 
     // ── VERBOSE STEP ─────────────────────────────────────
@@ -159,15 +208,16 @@ export function parse(source: string): ParseResult {
     // ── VERBOSE TRANSITION ────────────────────────────────
     // transition T1 from S0 to S1 when "cond"
     const verboseTransMatch = trimmed.match(
-      /^transition\s+(\w+)\s+from\s+(\[[\w,\s]+\]|\w+)\s+to\s+(\[[\w,\s]+\]|\w+)(?:\s+when\s+("([^"]*)"))?/
+      /^transition\s+(\w+)\s+from\s+(\[[\w,\s]+\]|\w+)\s+to\s+(\[[\w,\s]+\]|\w+)(.*)$/
     );
     if (verboseTransMatch) {
       finalizeStep();
       const id = verboseTransMatch[1];
       const from = parseIdList(verboseTransMatch[2]);
       const to = parseIdList(verboseTransMatch[3]);
-      const condition = verboseTransMatch[5] ?? '1';
-      model.transitions.push({ id, from, to, condition });
+      const cond = parseCondition(verboseTransMatch[4]);
+      if ('error' in cond) addError(i, cond.error);
+      else model.transitions.push({ id, from, to, condition: cond.condition, line: i + 1 });
       continue;
     }
 
@@ -207,31 +257,35 @@ export function parse(source: string): ParseResult {
     // T1: S0 -> [S1, S2] when "cond"
     // T1: [S1, S2] -> S3 when "cond"
     const compactTransMatch = trimmed.match(
-      /^(\w+)\s*:\s*(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(?:\s+when\s+"([^"]*)")?/
+      /^(\w+)\s*:\s*(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(.*)$/
     );
     if (compactTransMatch) {
       finalizeStep();
       const id = compactTransMatch[1];
       const from = parseIdList(compactTransMatch[2]);
       const to = parseIdList(compactTransMatch[3]);
-      const condition = compactTransMatch[4] ?? '1';
-      model.transitions.push({ id, from, to, condition });
+      const cond = parseCondition(compactTransMatch[4]);
+      if ('error' in cond) addError(i, cond.error);
+      else model.transitions.push({ id, from, to, condition: cond.condition, line: i + 1 });
       continue;
     }
 
     // ── BARE TRANSITION (no id prefix) ────────────────────
     // S0 -> S1 when "cond"
     const bareTransMatch = trimmed.match(
-      /^(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(?:\s+when\s+"([^"]*)")?/
+      /^(\[[\w,\s]+\]|\w+)\s*->\s*(\[[\w,\s]+\]|\w+)(.*)$/
     );
     if (bareTransMatch) {
       finalizeStep();
-      transitionCounter++;
-      const id = `T${transitionCounter}`;
       const from = parseIdList(bareTransMatch[1]);
       const to = parseIdList(bareTransMatch[2]);
-      const condition = bareTransMatch[3] ?? '1';
-      model.transitions.push({ id, from, to, condition });
+      const cond = parseCondition(bareTransMatch[3]);
+      if ('error' in cond) addError(i, cond.error);
+      else {
+        const t = { id: '', from, to, condition: cond.condition, line: i + 1 };
+        model.transitions.push(t);
+        autoIdTransitions.push(t);
+      }
       continue;
     }
 
@@ -250,13 +304,36 @@ export function parse(source: string): ParseResult {
     }
   }
 
+  if (currentStep && blockDepth >= 2) {
+    addError(currentStepLineNum, `Step ${currentStep.id} block is missing its closing }`);
+  }
   finalizeStep();
+
+  if (!grafcetClosed) {
+    addError(grafcetHeaderLine, `grafcet block opened on line ${grafcetHeaderLine + 1} is never closed: add a final }`);
+  }
+
+  // ── Transition IDs ────────────────────────────────────────
+  const usedTransitionIds = new Set<string>();
+  for (const t of model.transitions) {
+    if (autoIdTransitions.includes(t)) continue;
+    if (usedTransitionIds.has(t.id)) {
+      errors.push({ line: t.line, message: `Duplicate transition ID: ${t.id}` });
+    }
+    usedTransitionIds.add(t.id);
+  }
+  let autoN = 1;
+  for (const t of autoIdTransitions) {
+    while (usedTransitionIds.has(`T${autoN}`)) autoN++;
+    t.id = `T${autoN}`;
+    usedTransitionIds.add(t.id);
+  }
 
   // ── Validation ────────────────────────────────────────────
   for (const t of model.transitions) {
     for (const sid of [...t.from, ...t.to]) {
       if (!stepIdSet.has(sid)) {
-        errors.push({ line: 0, message: `Transition ${t.id}: references unknown step "${sid}"` });
+        errors.push({ line: t.line, message: `Transition ${t.id}: references unknown step "${sid}"` });
       }
     }
   }
@@ -266,7 +343,7 @@ export function parse(source: string): ParseResult {
   }
 
   return {
-    model: errors.length === 0 || model.steps.length > 0 ? model : null,
+    model: errors.length === 0 ? model : null,
     errors,
   };
 }

@@ -1,10 +1,11 @@
-import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { parse } from './lib/parser';
 import type { GrafcetModel } from './lib/parser';
 import { EXAMPLES, DEFAULT_EXAMPLE } from './examples';
 import type { Example } from './examples';
 import EditorPanel from './components/EditorPanel';
 import PreviewCanvas from './components/PreviewCanvas';
+import { buildPngBlob, buildSvgString, downloadBlob, exportFileBase } from './lib/exportDiagram';
 
 // ── Logo mark: a minimal GRAFCET initial-step icon ──────────
 function LogoMark() {
@@ -94,57 +95,66 @@ function LoadExampleMenu({ onSelect }: LoadExampleMenuProps) {
 export interface AppConfig {
   showGrid: boolean;
   showActions: boolean;
-  spacing: 'compact' | 'comfortable';
   labelPosition: 'inside' | 'below';
 }
 
 const DEFAULT_CONFIG: AppConfig = {
   showGrid: true,
   showActions: true,
-  spacing: 'comfortable',
   labelPosition: 'below',
 };
 
 export default function App() {
   const [code, setCode] = useState(DEFAULT_EXAMPLE.code);
-  const [activeExample, setActiveExample] = useState<Example>(DEFAULT_EXAMPLE);
   const [lastValidModel, setLastValidModel] = useState<GrafcetModel | null>(null);
   const [config, setConfig] = useState<AppConfig>(DEFAULT_CONFIG);
 
   const parseResult = useMemo(() => parse(code), [code]);
 
-  // Keep last valid model for faded preview on error
-  useEffect(() => {
-    if (parseResult.model) setLastValidModel(parseResult.model);
-  }, [parseResult]);
+  // Keep last valid model for faded preview on error. Adjusting state during
+  // render (not in an effect) avoids a cascading re-render; React re-runs this
+  // component immediately with the updated value before committing.
+  if (parseResult.model && parseResult.model !== lastValidModel) {
+    setLastValidModel(parseResult.model);
+  }
 
   const handleLoadExample = useCallback((ex: Example) => {
     setCode(ex.code);
-    setActiveExample(ex);
   }, []);
 
-  const handleExportSVG = useCallback(() => {
-    // Implemented in M5 — wired here as stub
-    const svg = document.querySelector('#grafcet-svg') as SVGSVGElement | null;
-    if (!svg) return;
-    const blob = new Blob([svg.outerHTML], { type: 'image/svg+xml' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${activeExample.title.replace(/\s+/g, '-').toLowerCase()}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [activeExample]);
+  // Export only a valid parse (spec: buttons disabled while parse is invalid).
+  // The dimmed last-valid diagram stays on screen but is never exported.
+  const exportModel = parseResult.model;
 
-  const handleExportPNG = useCallback(() => {
-    // Implemented in M5
-  }, []);
+  const handleExportSVG = useCallback(async () => {
+    if (!exportModel) return;
+    try {
+      const svg = await buildSvgString(exportModel, config);
+      downloadBlob(
+        new Blob([svg], { type: 'image/svg+xml' }),
+        `${exportFileBase(exportModel.title)}.svg`,
+      );
+    } catch (err) {
+      // e.g. the lazy react-dom/server chunk failed to load (offline, stale deploy)
+      console.error(err);
+    }
+  }, [exportModel, config]);
+
+  const handleExportPNG = useCallback(async () => {
+    if (!exportModel) return;
+    try {
+      const png = await buildPngBlob(exportModel, config);
+      downloadBlob(png, `${exportFileBase(exportModel.title)}.png`);
+    } catch (err) {
+      console.error(err);
+    }
+  }, [exportModel, config]);
 
   const handleCopyCode = useCallback(() => {
     navigator.clipboard.writeText(code).catch(() => {});
   }, [code]);
 
-  const hasDiagram = !!(parseResult.model ?? lastValidModel);
+  const canExport = !!exportModel;
 
   return (
     <div className="flex flex-col h-screen bg-slate-100 overflow-hidden">
@@ -175,14 +185,14 @@ export default function App() {
 
           <div className="w-px h-5 bg-slate-200 mx-0.5" />
 
-          <HdrBtn onClick={handleExportSVG} disabled={!hasDiagram} title="Export SVG (Ctrl+S)">
+          <HdrBtn onClick={handleExportSVG} disabled={!canExport} title="Export SVG (Ctrl+S)">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <path d="M7 2v7M4 7l3 3 3-3M2 11h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Export SVG
           </HdrBtn>
 
-          <HdrBtn onClick={handleExportPNG} disabled={!hasDiagram} title="Export PNG">
+          <HdrBtn onClick={handleExportPNG} disabled={!canExport} title="Export PNG">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
               <rect x="1.5" y="2.5" width="11" height="9" rx="1" stroke="currentColor" strokeWidth="1.4" />
               <path d="M1.5 9l3-3 2.5 2.5L9.5 6l3 3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
